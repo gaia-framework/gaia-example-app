@@ -1,0 +1,91 @@
+name: Firmware
+
+on:
+  workflow_dispatch:
+
+  pull_request:
+    paths:
+      - '.github/workflows/firmware.yaml'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.yarnrc.yml'
+      - '.yarn/releases/**'
+      - 'test/integration/FirmwareGeneration.integration.test.ts'
+      - 'firmware/**'
+      - 'docs/firmware-projects.md'
+
+  push:
+    branches: [main, develop]
+    paths:
+      - '.github/workflows/firmware.yaml'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.yarnrc.yml'
+      - '.yarn/releases/**'
+      - 'test/integration/FirmwareGeneration.integration.test.ts'
+      - 'firmware/**'
+      - 'docs/firmware-projects.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.1'
+          cache: yarn
+
+      - name: Install locked dependencies
+        run: node .yarn/releases/yarn-4.12.0.cjs install --immutable
+        env:
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Check generated projects and provisioning preservation
+        run: node .yarn/releases/yarn-4.12.0.cjs test:firmware
+
+      - name: Generate both framework starter projects
+        run: |
+          node .yarn/releases/yarn-4.12.0.cjs device:firmware:init --target uno-r4-wifi --name workbench-uno --out ./out/firmware/workbench-uno
+          node .yarn/releases/yarn-4.12.0.cjs device:firmware:init --target uno-r4-serial --name workbench-uno-serial --out ./out/firmware/workbench-uno-serial
+
+      - name: Install pinned Arduino CLI
+        env:
+          ARDUINO_CLI_VERSION: '1.5.0'
+          ARDUINO_CLI_SHA256: f4e49fb6f5d6a043f7df792ef057143c542140508081aaa52d214a9ab33141c8
+        run: |
+          set -euo pipefail
+
+          destination="$RUNNER_TEMP/arduino-cli"
+          archive="$RUNNER_TEMP/arduino-cli.tar.gz"
+          mkdir -p "$destination"
+
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI_VERSION}/arduino-cli_${ARDUINO_CLI_VERSION}_Linux_64bit.tar.gz" \
+            --output "$archive"
+          printf '%s  %s\n' "$ARDUINO_CLI_SHA256" "$archive" | sha256sum --check --strict
+
+          tar --extract --gzip --file "$archive" --directory "$destination" arduino-cli
+          echo "$destination" >> "$GITHUB_PATH"
+
+      - name: Install pinned board support and JSON library
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:renesas_uno@1.6.0
+          arduino-cli lib install ArduinoJson@6.21.5
+
+      - name: Compile Wi-Fi and serial firmware without provisioning or upload
+        run: |
+          cp --no-clobber out/firmware/workbench-uno/gaia_config.example.h out/firmware/workbench-uno/gaia_config.h
+
+          arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi out/firmware/workbench-uno
+          arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi out/firmware/workbench-uno-serial

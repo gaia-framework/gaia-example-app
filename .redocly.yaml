@@ -1,0 +1,10 @@
+extends:
+  - minimal
+
+rules:
+  operation-operationId: error
+  operation-operationId-unique: error
+  path-parameters-defined: error
+  no-unresolved-refs: error
+  no-invalid-media-type-examples: error
+  no-invalid-parameter-examples: error

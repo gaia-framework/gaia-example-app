@@ -1,0 +1,5 @@
+services:
+  backend:
+    build:
+      additional_contexts:
+        gaia-packages: ${GAIA_PACKAGE_DIR:?Set GAIA_PACKAGE_DIR to the private package directory}

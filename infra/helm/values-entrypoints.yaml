@@ -1,0 +1,12 @@
+# Layer over the framework chart's distributed profile and your deployment values.
+workers:
+  combined:
+    workingDir: /app
+    command: ["node"]
+    args: ["--import", "./build/telemetry/instrumentation.js", "build/workers/index.js"]
+
+runtimeConfig:
+  mountPath: /app/config.production.local.yaml
+
+drain:
+  filePath: /tmp/.gaia-draining

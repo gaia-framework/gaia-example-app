@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "profile": "unattended-linux-node",
+  "executionIdentity": "dedicated_user",
+  "expectedUid": 991,
+  "allowedRoots": ["/var/lib/gaia-agent/work"],
+  "workingDirectory": "/var/lib/gaia-agent/work",
+  "permissions": {
+    "read": true,
+    "write": true,
+    "shell": true,
+    "gui": false
+  },
+  "display": {
+    "backend": "headless"
+  }
+}

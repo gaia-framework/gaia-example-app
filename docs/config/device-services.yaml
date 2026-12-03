@@ -1,0 +1,27 @@
+# Mosquitto settings for this app's Pi MQTT quickstart.
+# Merge into config.local.yaml and supply credentials through the backend environment.
+connectedDevices:
+  mqtt:
+    enabled: ${CONNECTED_DEVICE_MQTT_ENABLED:-false}
+    provider: mosquitto
+    internalBrokerUrl: ${CONNECTED_DEVICE_MQTT_INTERNAL_BROKER_URL:-""}
+    publicBrokerUrl: ${CONNECTED_DEVICE_MQTT_PUBLIC_BROKER_URL:-""}
+    topicRoot: ${CONNECTED_DEVICE_MQTT_TOPIC_ROOT:-gaia/v1}
+    keepAliveSeconds: ${CONNECTED_DEVICE_MQTT_KEEP_ALIVE_SECONDS:-30}
+    sessionExpirySeconds: ${CONNECTED_DEVICE_MQTT_SESSION_EXPIRY_SECONDS:-3600}
+    maximumPacketBytes: ${CONNECTED_DEVICE_MQTT_MAXIMUM_PACKET_BYTES:-262144}
+    tlsCaPath: ${CONNECTED_DEVICE_MQTT_TLS_CA_PATH:-""}
+    gateway:
+      clientId: ${CONNECTED_DEVICE_MQTT_GATEWAY_CLIENT_ID:-gaia-gateway}
+      subscriptionGroup: ${CONNECTED_DEVICE_MQTT_GATEWAY_SUBSCRIPTION_GROUP:-gaia-connected-device-gateways-v1}
+      username: ${CONNECTED_DEVICE_MQTT_GATEWAY_USERNAME:-""}
+      password: ${CONNECTED_DEVICE_MQTT_GATEWAY_PASSWORD:-""}
+    provisioning:
+      provider: mosquitto_dynamic_security
+      adminUsername: ${CONNECTED_DEVICE_MQTT_ADMIN_USERNAME:-""}
+      adminPassword: ${CONNECTED_DEVICE_MQTT_ADMIN_PASSWORD:-""}
+  artifacts:
+    inlineThresholdBytes: ${CONNECTED_DEVICE_ARTIFACT_INLINE_BYTES:-32768}
+    chunkBytes: ${CONNECTED_DEVICE_ARTIFACT_CHUNK_BYTES:-131072}
+    transferTtlSeconds: ${CONNECTED_DEVICE_ARTIFACT_TTL_SECONDS:-600}
+    maximumConcurrentPerDevice: ${CONNECTED_DEVICE_ARTIFACT_MAX_CONCURRENT:-2}

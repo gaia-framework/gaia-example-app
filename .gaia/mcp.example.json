@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "microsoft-learn": {
+      "comment": "Microsoft Learn provides public documentation. By default, callers share the server connection, credentials, and resource access. See the MCP guide for personal OAuth connections.",
+      "type": "http",
+      "enabled": true,
+      "url": "https://learn.microsoft.com/api/mcp"
+    }
+  }
+}

@@ -1,0 +1,121 @@
+# Environment bindings for production integrations and the distributed Helm profile.
+auth:
+  providers:
+    msentra:
+      appClientId: ${MS_ENTRA_ID_APP_CLIENT_ID:-""}
+      appIdentityMetadataUrl: ${MS_ENTRA_ID_APP_IDENTITY_METADATA_URL:-""}
+      appIssuerUrl: ${MS_ENTRA_ID_APP_ISSUER_URL:-""}
+      appAudience: ${MS_ENTRA_ID_APP_AUDIENCE:-""}
+      appRegistrationTenantId: ${MS_ENTRA_APP_REGISTRATION_TENANT_ID:-""}
+      msaTenantId: ${MS_ENTRA_ID_MSA_TENANT_ID:-9188040d-6c67-4c5b-b112-36a304b66dad}
+      enablePersonalAccounts: ${MS_ENTRA_ENABLE_PERSONAL_ACCOUNTS:-false}
+      personalAccountIssuer: ${MS_ENTRA_ID_PERSONAL_ACCOUNT_ISSUER:-""}
+      enforceScopes: ${MS_ENTRA_ID_ENFORCE_SCOPES:-true}
+      organizationTenantPolicy:
+        mode: ${MS_ENTRA_ORGANIZATION_TENANT_MODE:-single}
+        allowedTenantIds: ${MS_ENTRA_ALLOWED_TENANT_IDS:-[]}
+      requiredDelegatedScopes: ${MS_ENTRA_REQUIRED_DELEGATED_SCOPES:-api.access}
+    apple:
+      clientId: ${APPLE_CLIENT_ID:-""}
+      teamId: ${APPLE_TEAM_ID:-""}
+      keyId: ${APPLE_KEY_ID:-""}
+      privateKey: ${APPLE_PRIVATE_KEY:-""}
+      callbackUrl: ${APPLE_CALLBACK_URL:-""}
+      bundleId: ${APPLE_BUNDLE_ID:-""}
+    google:
+      clientId: ${GOOGLE_AUTH_CLIENT_ID:-""}
+      allowedHostedDomains: ${GOOGLE_AUTH_ALLOWED_HOSTED_DOMAINS:-[]}
+      challengeTtlMinutes: ${GOOGLE_AUTH_CHALLENGE_TTL_MINUTES:-5}
+  turnstile:
+    enabled: ${TURNSTILE_ENABLED:-false}
+    siteKey: ${TURNSTILE_SITE_KEY:-""}
+    secretKey: ${TURNSTILE_SECRET_KEY:-""}
+    expectedHostname: ${TURNSTILE_EXPECTED_HOSTNAME:-""}
+  totp:
+    enabled: ${AUTH_TOTP_ENABLED:-false}
+    issuer: ${AUTH_TOTP_ISSUER:-GAIA}
+    algorithm: ${AUTH_TOTP_ALGORITHM:-SHA1}
+    digits: ${AUTH_TOTP_DIGITS:-6}
+    periodSeconds: ${AUTH_TOTP_PERIOD_SECONDS:-30}
+    secretEncryptionKey: ${AUTH_TOTP_SECRET_ENCRYPTION_KEY:-""}
+    enrollmentChallengeTtlMinutes: ${AUTH_TOTP_ENROLLMENT_CHALLENGE_TTL_MINUTES:-10}
+    verificationTokenTtlMinutes: ${AUTH_TOTP_VERIFICATION_TOKEN_TTL_MINUTES:-10}
+    loginChallengeTtlMinutes: ${AUTH_TOTP_LOGIN_CHALLENGE_TTL_MINUTES:-10}
+    allowForLogin: ${AUTH_TOTP_ALLOW_FOR_LOGIN:-true}
+    allowForStepUp: ${AUTH_TOTP_ALLOW_FOR_STEP_UP:-true}
+    requireForLocalLoginWhenEnrolled: ${AUTH_TOTP_REQUIRE_FOR_LOCAL_LOGIN_WHEN_ENROLLED:-false}
+    requireForFederatedLoginWhenEnrolled: ${AUTH_TOTP_REQUIRE_FOR_FEDERATED_LOGIN_WHEN_ENROLLED:-true}
+    backupCodesEnabled: ${AUTH_TOTP_BACKUP_CODES_ENABLED:-true}
+    backupCodeCount: ${AUTH_TOTP_BACKUP_CODE_COUNT:-8}
+    maxFailedAttempts: ${AUTH_TOTP_MAX_FAILED_ATTEMPTS:-5}
+    lockoutWindowMinutes: ${AUTH_TOTP_LOCKOUT_WINDOW_MINUTES:-10}
+
+objectStorage:
+  azure:
+    mode: ${AZURE_STORAGE_MODE:-cloud}
+    accountName: ${AZURE_STORAGE_ACCOUNT_NAME:-""}
+    accountKey: ${AZURE_STORAGE_ACCOUNT_KEY:-""}
+    connectionString: ${AZURE_STORAGE_CONNECTION_STRING:-""}
+    container: ${BLOB_STORAGE_BUCKET_NAME:-private}
+    azurite:
+      blobEndpoint: ${AZURITE_BLOB_ENDPOINT:-http://127.0.0.1:10000/devstoreaccount1}
+      publicBlobEndpoint: ${AZURITE_PUBLIC_BLOB_ENDPOINT:-http://127.0.0.1:10000/devstoreaccount1}
+
+runtime:
+  deploymentMode: ${GAIA_DEPLOYMENT_MODE:-standalone}
+  processRole: ${GAIA_PROCESS_ROLE:-combined}
+  routing:
+    provider: ${GAIA_ROUTING_PROVIDER:-local}
+  rateLimiting:
+    provider: ${GAIA_RATE_LIMIT_PROVIDER:-memory}
+  instanceId: ${GAIA_INSTANCE_ID:-""}
+
+userEvents:
+  deliveryMode: ${USER_EVENTS_DELIVERY_MODE:-auto}
+
+# The distributed Helm profile overrides these standalone worker and queue settings.
+runs:
+  inMemory:
+    failInterruptedRunsOnStartup:
+      enabled: ${RUNS_IN_MEMORY_FAIL_INTERRUPTED_ON_STARTUP_ENABLED:-true}
+      staleAfterMs: ${RUNS_IN_MEMORY_FAIL_INTERRUPTED_ON_STARTUP_STALE_AFTER_MS:-60000}
+      batchSize: ${RUNS_IN_MEMORY_FAIL_INTERRUPTED_ON_STARTUP_BATCH_SIZE:-100}
+
+maintenance:
+  hostMode: ${MAINTENANCE_HOST_MODE:-inline}
+  lock:
+    enabled: ${MAINTENANCE_LOCK_ENABLED:-true}
+
+codeReview:
+  worker:
+    hostMode: ${CODE_REVIEW_WORKER_HOST_MODE:-inline}
+
+memory:
+  indexing:
+    hostMode: ${MEMORY_INDEXING_HOST_MODE:-inline}
+    enabled: ${MEMORY_INDEXING_ENABLED:-true}
+  search:
+    semantic:
+      model: ${MEMORY_SEARCH_EMBEDDING_MODEL:-openai/text-embedding-3-small}
+
+conversationRecall:
+  indexing:
+    hostMode: ${CONVERSATION_RECALL_INDEXING_HOST_MODE:-inline}
+    enabled: ${CONVERSATION_RECALL_INDEXING_ENABLED:-true}
+  userDefaultEnabled: ${CONVERSATION_RECALL_USER_DEFAULT_ENABLED:-true}
+  search:
+    semantic:
+      model: ${CONVERSATION_RECALL_EMBEDDING_MODEL:-openai/text-embedding-3-small}
+    minSemanticSimilarity: ${CONVERSATION_RECALL_MIN_SEMANTIC_SIMILARITY:-0.40}
+    maxTotalTokens: ${CONVERSATION_RECALL_MAX_TOTAL_TOKENS:-4000}
+    maxSerializedResultTokens: ${CONVERSATION_RECALL_MAX_SERIALIZED_RESULT_TOKENS:-6000}
+
+ai:
+  embeddings:
+    providers:
+      openai:
+        enabled: ${OPENAI_EMBEDDINGS_PROVIDER_ENABLED:-false}
+        apiKey: ${OPENAI_API_KEY:-""}
+    indexing:
+      hostMode: ${EMBEDDING_INDEXING_HOST_MODE:-inline}
+      enabled: ${EMBEDDING_INDEXING_ENABLED:-true}

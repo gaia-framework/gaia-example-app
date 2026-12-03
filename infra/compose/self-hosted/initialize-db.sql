@@ -1,0 +1,5 @@
+\getenv app_password GAIA_DB_PASSWORD
+CREATE ROLE gaia LOGIN PASSWORD :'app_password';
+ALTER DATABASE gaia OWNER TO gaia;
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";

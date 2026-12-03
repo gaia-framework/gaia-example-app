@@ -1,0 +1,36 @@
+.gaia/mcp.json
+.gaia/mcp.yaml
+.gaia/mcp.yml
+mcp.json
+.gaia/GAIA.md
+
+node_modules
+.yarn/install-state.gz
+dist
+build
+build-test
+logs
+out/
+
+.npmrc
+
+.env
+.env.dashboard
+.env.frontend
+backend.env
+
+config.local.yaml
+# Legacy generated projects may still contain local provisioning credentials.
+/firmware/
+**/gaia_config.h
+
+gaia_metrics_token.txt
+prometheus.local.yml
+.data
+
+# Local SQLite database and private media
+/data/gaia.sqlite*
+/data/**/*.sqlite
+/data/**/*.sqlite-*
+/data/blobs/
+config.*.local.yaml

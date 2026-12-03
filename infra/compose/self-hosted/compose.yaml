@@ -1,0 +1,109 @@
+name: ${GAIA_DEFAULT_PROJECT_NAME:-gaia-example}
+
+services:
+  backend:
+    image: ${GAIA_BACKEND_IMAGE:-${COMPOSE_PROJECT_NAME:-gaia-example}-backend:local}
+    build:
+      context: ../../..
+      target: self-hosted
+      args:
+        - BASE_IMAGE
+    pull_policy: never
+    restart: unless-stopped
+    env_file:
+      - ${GAIA_HOST_DIR:?Run the self-hosted initializer}/backend.env
+    environment:
+      NODE_ENV: production
+      GAIA_DEPLOYMENT_MODE: standalone
+      GAIA_PROCESS_ROLE: combined
+      DATABASE_TYPE: pg
+      POSTGRES_DATABASE_URL: db
+      POSTGRES_DATABASE_NAME: gaia
+      POSTGRES_USER: gaia
+      POSTGRES_PASSWORD: ${GAIA_DB_PASSWORD:?Missing application database password}
+      POSTGRES_DATABASE_SSL_ENABLED: "false"
+      REDIS_ENABLED: "true"
+      REDIS_URL: redis://redis:6379
+      API_BASE_URL: ${GAIA_API_ORIGIN:-http://localhost:3000}
+      JWT_ISSUER: ${GAIA_API_ORIGIN:-http://localhost:3000}
+      FRONTEND_BASE_URL: ${GAIA_WEB_ORIGIN:-http://localhost:3000}
+      FRONTEND_ALLOWED_URLS: ${GAIA_WEB_ORIGIN:-http://localhost:3000}
+      ALLOWED_ORIGINS: ${GAIA_WEB_ORIGIN:-http://localhost:3000}
+      WEBAUTHN_ORIGIN_PRIMARY: ${GAIA_WEB_ORIGIN:-http://localhost:3000}
+      WEBAUTHN_RP_ID: ${GAIA_WEBAUTHN_RP_ID:-${GAIA_WEB_HOST:-localhost}}
+      AUTH_CLIENT_WEB_ALLOWED_ORIGIN_PRIMARY: ${GAIA_WEB_ORIGIN:-http://localhost:3000}
+    volumes:
+      - backend-data:/app/data
+      - type: bind
+        source: ${GAIA_HOST_DIR}/config.production.local.yaml
+        target: /app/config.production.local.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  frontend:
+    image: ${GAIA_FRONTEND_IMAGE:?Set GAIA_FRONTEND_IMAGE in the private .env or shell to a compatible frontend image}
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ${GAIA_WEB_HOST:-localhost}
+      API_URL: http://gaia_api
+      VITE_API_BASE_URL: ${GAIA_API_ORIGIN:-http://localhost:3000}
+      VITE_API_BASE_PATH: /api/v1
+      VITE_GAIA_AUTH_EMAIL_ENABLED: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    volumes:
+      - ./backend-upstream.conf:/etc/nginx/conf.d/00-gaia-upstream.conf:ro
+    ports:
+      - "127.0.0.1:${GAIA_WEB_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  db:
+    image: pgvector/pgvector:0.8.7-pg18-trixie@sha256:9d9c930220cb9bf2f956d10a8f909cf9973d9672ca0278aef2c1e6facccad2e0
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gaia
+      POSTGRES_PASSWORD: ${GAIA_DB_ADMIN_PASSWORD:?Missing database bootstrap password}
+      GAIA_DB_PASSWORD: ${GAIA_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./initialize-db.sql:/docker-entrypoint-initdb.d/10-gaia.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "gaia"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
+  redis-data:
+  backend-data:

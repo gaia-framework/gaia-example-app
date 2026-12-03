@@ -1,0 +1,125 @@
+# Run the development backend
+
+Run commands from the repository root. Use Node 24 (the tested version is in [`.nvmrc`](../.nvmrc)). The native setup uses SQLite and local files. The root Compose setup uses PostgreSQL and persistent Docker volumes.
+
+## Install dependencies
+
+The default install fetches the Arduino and Raspberry Pi runtimes from public npm at the versions pinned in [package.json](../package.json).
+
+For native development, run the [bundled Yarn 4.12.0 release](../.yarn/releases) directly with Node:
+
+```sh
+node .yarn/releases/yarn-4.12.0.cjs install --immutable
+node .yarn/releases/yarn-4.12.0.cjs build
+```
+
+In this checkout, you can use `node .yarn/releases/yarn-4.12.0.cjs` wherever the guide shows `yarn`. If you prefer the shorter commands, run `corepack enable` once with Corepack installed.
+
+To use local runtime packages, create a `.data/packages/` directory in a separate checkout of this example. From the root of a compatible [GAIA Device Runtimes](https://github.com/gaia-framework/gaia-device-runtimes) checkout, install, build and pack the two workspaces. Replace the output paths with absolute paths to the directory you just created:
+
+```sh
+yarn install --immutable
+yarn workspace @gaia-framework/arduino-serial-runtime build
+yarn workspace @gaia-framework/raspberry-pi-runtime build
+yarn workspace @gaia-framework/arduino-serial-runtime pack --out "/path/to/example-app/.data/packages/arduino-serial-runtime.tgz"
+yarn workspace @gaia-framework/raspberry-pi-runtime pack --out "/path/to/example-app/.data/packages/raspberry-pi-runtime.tgz"
+```
+
+In the example checkout, set these two entries under `dependencies` in `package.json`. Keep the other entries as they are.
+
+| Dependency | Local value |
+| --- | --- |
+| `@gaia-framework/arduino-serial-runtime` | `file:./.data/packages/arduino-serial-runtime.tgz` |
+| `@gaia-framework/raspberry-pi-runtime` | `file:./.data/packages/raspberry-pi-runtime.tgz` |
+
+Run `yarn install` to resolve the two local archives and update the lockfile in that checkout, then `yarn build`. Keep the local paths and lockfile changes in that checkout. Container builds use a [separate archive option](self-hosted.md#building-with-local-package-archives).
+
+## Configure and start the backend
+
+1. On first start, generate the signing keys and initial owner credentials. Use your own email address:
+
+   ```sh
+   node infra/compose/self-hosted/init.ts dev@example.test .data/local
+   ```
+
+2. For a fresh checkout, copy `.data/local/backend.env` to `.env` in the repository root. In that file, change the existing `BLOB_STORAGE_FILESYSTEM_ROOT` value to `./data/blobs`, then **add** a new line with `JWT_ISSUER=http://localhost:3001`. The initializer leaves the issuer for you to set. If you already have a working `.env`, keep it. The keys must stay the same across restarts.
+3. Choose a model. For the included local demo, add these two lines to `.env`:
+
+   ```dotenv
+   OPENAI_LLM_PROVIDER_ENABLED=false
+   DEFAULT_MODEL=example-provider/approval-demo
+   ```
+
+   For OpenAI chat, leave the OpenAI provider enabled, set `OPENAI_API_KEY` in `.env`, and use a `DEFAULT_MODEL` supported by your account. The default is set in [config.yaml](../config.yaml).
+4. Start the backend on loopback:
+
+   ```sh
+   yarn start:proxy
+   ```
+
+   Open [readiness](http://localhost:3001/health/ready), then [the example route](http://localhost:3001/api/v1/custom-router/bar). The route returns `{"message":"Bar endpoint"}`. To use chat, point a compatible frontend at this API and sign in with the initial owner credentials. Once the owner can sign in, remove the two `INITIAL_OWNER_*` entries from the active `.env` and restart the backend.
+
+### Data and configuration
+
+| Setting | Native backend | Root development Compose |
+| --- | --- | --- |
+| Default database | SQLite at `data/gaia.sqlite` | PostgreSQL at `db:5432`, persisted in `pgdata` |
+| Custom SQLite filename | `SQLITE_FILENAME=workshop.sqlite` resolves to `data/workshop.sqlite`. Use an absolute path for a file elsewhere. | Set `DATABASE_TYPE=sqlite` and use `/app/data/gaia.sqlite` or another filename under the mounted `/app/data`. |
+| Original attachments | `./data/blobs` | `/app/data/blobs` in the `backend-data` volume |
+
+The standalone backend applies pending migrations at startup, including the [example inventory migration](../src/migrations/20261125000100_create_example_inventory_items.ts). To apply them separately, build first, set `DATABASE_MIGRATIONS_MODE=auto` and run `yarn dotenv --no-expand -e .env -- gaia-backend migrate` against the same database.
+
+Use `config.local.yaml` for machine-specific YAML overrides. See [Framework configuration](https://github.com/gaia-framework/gaia-framework/blob/HEAD/docs/docs/core-concepts/config.md) for file loading and environment substitution.
+
+## Run the root development Compose stack
+
+Install Docker with Compose 2.24 or later and Node 24. In a fresh checkout, initialize the backend environment:
+
+```sh
+docker compose config --quiet
+node infra/compose/self-hosted/init.ts dev@example.test .data/compose-dev
+```
+
+In `.data/compose-dev/backend.env`, choose one of the model configurations above. Keep its generated filesystem path `/app/data/blobs`. Compose loads the checked-in defaults, then the generated environment, then any root `.env`. A root `.env` from native development can override storage or database paths, so use a separate checkout or adjust those overrides for the container.
+
+Start the backend and database with the published packages.
+
+```sh
+docker compose up --build -d backend
+```
+
+If you are [building with local package archives](self-hosted.md#building-with-local-package-archives), set `GAIA_PACKAGE_DIR` in your shell to their absolute directory and use these commands instead:
+
+```sh
+docker compose -f docker-compose.yml -f infra/compose/self-hosted/compose.local-packages.yaml build backend
+docker compose up --no-build -d backend
+```
+
+Check [API readiness](http://localhost:3001/health/ready). For the UIs, set `GAIA_FRONTEND_IMAGE` and `GAIA_ADMIN_FRONTEND_IMAGE` to compatible images you can load or pull, then run `docker compose up -d frontend dashboard`. Open [chat](http://localhost:3002) or the [admin dashboard](http://localhost:3000).
+
+PostgreSQL, Redis, Neo4j and Mailpit publish their development ports on `127.0.0.1`. Containers on the Compose network use the service names, such as `redis:6379`. Physical devices connect to the backend or MQTT broker and can leave these bindings at their defaults.
+
+To let another machine reach a service, set only that service's `GAIA_DEV_POSTGRES_BIND_ADDRESS`, `GAIA_DEV_REDIS_BIND_ADDRESS`, `GAIA_DEV_NEO4J_BIND_ADDRESS` or `GAIA_DEV_MAILPIT_BIND_ADDRESS` to the Docker host's LAN IP in the root `.env`, then run `docker compose up -d <service>` to apply it. Restrict access to trusted clients. Redis and Mailpit have no password in this stack. For a fresh Neo4j instance, set `GAIA_DEV_NEO4J_PASSWORD` before first start to replace the local example password (`test1234`). For an existing database, change the password in Neo4j before sharing it.
+
+Database and attachment volumes survive `docker compose down` and container recreation. Keep the Compose project name and private settings to reuse them. If migrating from a container that kept files in its writable layer, stop it and copy its `/app/data` into the persistent volume before replacement. For SQLite, copy the database and any WAL files together and keep its configured path.
+
+## Try the Microsoft Learn MCP server
+
+Copy [the YAML template](../.gaia/mcp.example.yaml) to `.gaia/mcp.yaml` or [the JSON template](../.gaia/mcp.example.json) to `.gaia/mcp.json`. Set these in the active backend environment:
+
+```dotenv
+MCP_ENABLED=true
+MCP_ENABLE_REMOTE=true
+MCP_TOOL_ENABLED=true
+```
+
+For root Compose, add a read-only mount to `docker-compose.override.yml` (use the matching filename for JSON):
+
+```yaml
+services:
+  backend:
+    volumes:
+      - ./.gaia/mcp.yaml:/app/.gaia/mcp.yaml:ro
+```
+
+Restart the native process or recreate the backend container, then enable the Microsoft Learn search tool in the client settings under **Tools**. Microsoft Learn uses a shared public endpoint. For user-specific connections, see the [Framework MCP guide](https://github.com/gaia-framework/gaia-framework/blob/HEAD/docs/docs/core-concepts/mcp.md#personal-oauth-connections).

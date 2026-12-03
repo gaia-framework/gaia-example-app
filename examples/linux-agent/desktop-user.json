@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "profile": "interactive-workstation",
+  "executionIdentity": "desktop_user",
+  "allowedRoots": ["/home/your-user/gaia-workspace"],
+  "workingDirectory": "/home/your-user/gaia-workspace",
+  "permissions": {
+    "read": true,
+    "write": true,
+    "shell": true,
+    "gui": true
+  },
+  "display": {
+    "backend": "auto"
+  }
+}

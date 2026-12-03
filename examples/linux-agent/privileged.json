@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "profile": "privileged-lab-host",
+  "executionIdentity": "privileged",
+  "allowedRoots": ["*"],
+  "workingDirectory": "/root",
+  "permissions": {
+    "read": true,
+    "write": true,
+    "shell": true,
+    "gui": false
+  },
+  "display": {
+    "backend": "headless"
+  }
+}

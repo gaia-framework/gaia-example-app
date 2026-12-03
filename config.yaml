@@ -1,0 +1,190 @@
+# This application owns its settings. See docs/setup.md for credentials and overrides.
+service:
+  name: backend
+appName: ${APP_NAME:-GAIA Framework}
+nodeEnv: ${NODE_ENV:-development}
+port: ${PORT:-3001}
+apiBaseUrl: ${API_BASE_URL:-http://localhost:3001}
+apiBasePath: ${API_BASE_PATH:-/api/v1}
+openapi:
+  enabled: ${OPENAPI_ENABLED:-false}
+useHttps: ${USE_HTTPS:-false}
+allowedOrigins: ${ALLOWED_ORIGINS:-http://localhost:3000}
+frontendBaseUrl: ${FRONTEND_BASE_URL:-http://localhost:3000}
+frontendAllowedUrls: ${FRONTEND_ALLOWED_URLS:-http://localhost:3000}
+defaultModel: ${DEFAULT_MODEL:-openai/gpt-6.2-sol}
+
+# Omitted built-in LLM providers are disabled.
+ai:
+  llm:
+    providers:
+      openai:
+        enabled: ${OPENAI_LLM_PROVIDER_ENABLED:-true}
+        apiKey: ${OPENAI_API_KEY:-""}
+    options:
+      maxToolCallIterations: ${GAIA_MAX_TOOL_CALL_ITERATIONS:-100}
+
+gaiaAccessMode: ${GAIA_ACCESS_MODE:-restricted}
+gaiaAuthEmailEnabled: ${GAIA_AUTH_EMAIL_ENABLED:-true}
+gaiaAuthAzureEnabled: ${GAIA_AUTH_AZURE_ENABLED:-false}
+gaiaAuthAppleEnabled: ${GAIA_AUTH_APPLE_ENABLED:-false}
+initialOwnerEmail: ${INITIAL_OWNER_EMAIL:-""}
+initialOwnerPassword: ${INITIAL_OWNER_PASSWORD:-""}
+gaiaFrameworkServiceApiKey: ${GAIA_FRAMEWORK_SERVICE_API_KEY:-""}
+gaiaFrameworkMetricsApiKey: ${GAIA_FRAMEWORK_METRICS_API_KEY:-""}
+
+auth:
+  jwtIssuer: ${JWT_ISSUER:-""}
+  accessTokens:
+    activeKid: ${AUTH_ACCESS_TOKEN_ACTIVE_KID:-""}
+    audience: ${AUTH_ACCESS_TOKEN_AUDIENCE:-gaia-api}
+    privateKeyPemBase64: ${AUTH_ACCESS_TOKEN_PRIVATE_KEY_PEM_BASE64:-""}
+    publicKeysJson: ${AUTH_ACCESS_TOKEN_PUBLIC_KEYS_JSON:-""}
+  refreshTokens:
+    hmacKey: ${AUTH_REFRESH_TOKEN_HMAC_KEY:-""}
+  csrfHmacKey: ${AUTH_CSRF_HMAC_KEY:-""}
+  passwordResetTokenHmacKey: ${PASSWORD_RESET_TOKEN_HMAC_KEY:-""}
+  emailConfirmationTokenHmacKey: ${EMAIL_CONFIRMATION_TOKEN_HMAC_KEY:-""}
+  identityLinkTokenHmacKey: ${IDENTITY_LINK_TOKEN_HMAC_KEY:-""}
+  assurance:
+    enabled: ${AUTH_ASSURANCE_ENABLED:-true}
+  webauthn:
+    enabled: ${WEBAUTHN_ENABLED:-true}
+    rpId: ${WEBAUTHN_RP_ID:-localhost}
+    origins:
+      - ${WEBAUTHN_ORIGIN_PRIMARY:-http://localhost:3000}
+  clients:
+    web:
+      allowedOrigins:
+        - ${AUTH_CLIENT_WEB_ALLOWED_ORIGIN_PRIMARY:-http://localhost:3000}
+  providers:
+    google:
+      enabled: ${GAIA_AUTH_GOOGLE_ENABLED:-false}
+
+database:
+  type: ${DATABASE_TYPE:-sqlite}
+  migrations:
+    mode: ${DATABASE_MIGRATIONS_MODE:-auto}
+    application:
+      directory: ./build/migrations
+      tableName: example_app_migrations
+  postgres:
+    host: ${POSTGRES_DATABASE_URL:-localhost}
+    user: ${POSTGRES_USER:-postgres}
+    password: ${POSTGRES_PASSWORD:-postgres}
+    port: ${POSTGRES_PORT:-5432}
+    database: ${POSTGRES_DATABASE_NAME:-gaia}
+    ssl:
+      enabled: ${POSTGRES_DATABASE_SSL_ENABLED:-false}
+      caCertPath: ${POSTGRES_DATABASE_SSL_CA_CERT_PATH:-""}
+      rejectUnauthorized: ${POSTGRES_DATABASE_SSL_REJECT_UNAUTHORIZED:-true}
+  sqlite:
+    filename: ${SQLITE_FILENAME:-./gaia.sqlite}
+
+objectStorage:
+  enabled: ${BLOB_STORAGE_ENABLED:-true}
+  provider: ${BLOB_STORAGE_PROVIDER:-filesystem}
+  filesystem:
+    rootDirectory: ${BLOB_STORAGE_FILESYSTEM_ROOT:-./data/blobs}
+    bucketName: ${BLOB_STORAGE_BUCKET_NAME:-private}
+  delivery:
+    signingKey: ${BLOB_STORAGE_DELIVERY_SIGNING_KEY:-""}
+
+cache:
+  redis:
+    enabled: ${REDIS_ENABLED:-false}
+    url: ${REDIS_URL:-redis://localhost:6379}
+    mode: ${REDIS_MODE:-standalone}
+    password: ${REDIS_PASSWORD:-""}
+    servername: ${REDIS_TLS_SERVER_NAME:-""}
+
+queues:
+  providers:
+    bullmq:
+      removeOnComplete: 1000
+      removeOnFail: 1000
+    memory: {}
+  defaultProvider: ${QUEUE_PROVIDER:-memory}
+
+tools:
+  defaults:
+    enabled: ${TOOLS_DEFAULTS_ENABLED:-false}
+  capabilities:
+    memory:
+      enabled: ${MEMORY_TOOL_ENABLED:-true}
+    knowledgeBase:
+      enabled: ${KNOWLEDGE_BASE_TOOL_ENABLED:-false}
+    mcp:
+      enabled: ${MCP_TOOL_ENABLED:-false}
+    localAgent:
+      enabled: ${LOCAL_AGENT_TOOL_ENABLED:-false}
+    approval_demo:
+      enabled: ${APPROVAL_DEMO_TOOL_ENABLED:-true}
+    scheduledTasks:
+      enabled: ${SCHEDULED_TASK_TOOL_ENABLED:-true}
+    helloWorld:
+      enabled: true
+
+toolApprovals:
+  enabled: ${TOOL_APPROVALS_ENABLED:-true}
+  providerContinuationEncryptionKey: ${TOOL_APPROVALS_PROVIDER_CONTINUATION_ENCRYPTION_KEY:-""}
+  functions:
+    approval_required_calculator:
+      mode: ${APPROVAL_DEMO_CALCULATOR_APPROVAL_MODE:-always}
+      approvalCategory: approval_demo
+      summary: Approve demo calculator execution
+runtimeExecutorEnabled: ${RUNTIME_EXECUTOR_ENABLED:-false}
+
+# Keep lexical memory and recall available in local chats without an embedding model.
+memory:
+  search:
+    semantic:
+      mode: ${MEMORY_SEARCH_SEMANTIC_MODE:-disabled}
+conversationRecall:
+  enabled: ${CONVERSATION_RECALL_ENABLED:-true}
+  search:
+    semantic:
+      mode: ${CONVERSATION_RECALL_SEMANTIC_MODE:-disabled}
+
+email:
+  enabled: ${EMAIL_ENABLED:-false}
+  user: ${EMAIL_USER:-""}
+  password: ${EMAIL_PASSWORD:-""}
+  host: ${EMAIL_HOST:-""}
+  port: ${EMAIL_PORT:-587}
+  secure: ${EMAIL_SECURE:-false}
+  secret: ${EMAIL_SECRET:-""}
+  features:
+    welcome:
+      enabled: ${EMAIL_WELCOME_ENABLED:-false}
+
+integrations:
+  oauthTokenEncryptionKey: ${INTEGRATION_OAUTH_TOKEN_ENCRYPTION_KEY:-""}
+  news:
+    bingNews:
+      apiKey: ${BINGNEWS_API_KEY:-""}
+  github:
+    enabled: ${GITHUB_INTEGRATION_ENABLED:-false}
+
+logging:
+  level: ${LOG_LEVEL:-info}
+  providers:
+    otel:
+      enabled: ${OTEL_ENABLED:-false}
+      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://localhost:4318/v1/traces}
+      serviceName: ${OTEL_SERVICE_NAME:-gaia-framework-backend}
+      metricEndpoint: ${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:-http://localhost:4318/v1/metrics}
+      logEndpoint: ${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:-http://localhost:4318/v1/logs}
+
+mcp:
+  enabled: ${MCP_ENABLED:-false}
+  transports:
+    stdio:
+      enabled: ${MCP_ENABLE_STDIO:-false}
+    remote:
+      enabled: ${MCP_ENABLE_REMOTE:-false}
+
+compute:
+  azure:
+    aci:
+      subscriptionId: ${AZURE_SUBSCRIPTION_ID:-""}

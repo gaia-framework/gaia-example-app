@@ -1,0 +1,43 @@
+ARG BASE_IMAGE=ghcr.io/gaia-framework/base:1.0.0@sha256:e41b051322a7a744fee5f9440ee6e333ba058244b5bec96c9c2f7692bfdbabbb
+
+FROM scratch AS gaia-packages
+
+FROM ${BASE_IMAGE} AS builder
+WORKDIR /app
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 PUPPETEER_SKIP_DOWNLOAD=true
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates g++ make python3 \
+    && rm -rf /var/lib/apt/lists/*
+COPY package.json yarn.lock tsconfig.json .yarnrc.yml ./
+COPY .yarn/releases ./.yarn/releases
+COPY src ./src
+COPY scripts/install-container-deps.ts ./scripts/
+RUN --mount=type=bind,from=gaia-packages,target=/app/.gaia-packages \
+    --mount=type=secret,id=npm_token,required=false \
+    YARN_NPM_AUTH_TOKEN="$(cat /run/secrets/npm_token 2>/dev/null || true)" \
+    node scripts/install-container-deps.ts
+RUN node .yarn/releases/yarn-4.12.0.cjs build
+
+FROM builder AS prod-deps
+RUN --mount=type=bind,from=gaia-packages,target=/app/.gaia-packages \
+    --mount=type=secret,id=npm_token,required=false \
+    YARN_NPM_AUTH_TOKEN="$(cat /run/secrets/npm_token 2>/dev/null || true)" \
+    node .yarn/releases/yarn-4.12.0.cjs workspaces focus --production
+
+FROM ${BASE_IMAGE} AS self-hosted
+WORKDIR /app
+ENV NODE_ENV=production
+RUN . /etc/os-release && test "$ID" = debian && test "$VERSION_CODENAME" = bookworm
+RUN groupadd --gid 10001 gaia && useradd --uid 10001 --gid 10001 --create-home gaia \
+    && mkdir -p /app/data /app/logs /app/tmp /var/lib/gaia-voice \
+    && chown gaia:gaia /app/data /app/logs /app/tmp /var/lib/gaia-voice
+ENV PATH="/app/node_modules/.bin:${PATH}"
+COPY --from=prod-deps /app/node_modules ./node_modules
+RUN gaia-backend --help
+COPY --from=builder /app/build ./build
+COPY package.json LICENSE ./
+COPY --chmod=444 config.yaml config.production.yaml ./
+EXPOSE 3001
+
+USER 10001:10001
+ENV HOME=/home/gaia
+CMD ["node", "--expose-gc", "--import", "./build/telemetry/instrumentation.js", "build/index.js"]

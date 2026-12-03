@@ -1,0 +1,168 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gaia
+    container_name: gaia
+    env_file:
+      - .env.backend.example
+      - path: .data/compose-dev/backend.env
+        required: false
+      - path: .env
+        required: false
+    volumes:
+      - backend-data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    networks:
+      - gaia-network
+
+  dashboard:
+    image: ${GAIA_ADMIN_FRONTEND_IMAGE:-gaiaframework/admin-frontend}
+    container_name: gaiaframework-admin-frontend
+    env_file:
+      - .env.dashboard.example
+      - path: .env.dashboard
+        required: false
+    volumes:
+      - ./infra/compose/self-hosted/backend-upstream.conf:/etc/nginx/conf.d/00-gaia-upstream.conf:ro
+    ports:
+      - "3000:80"  # Map frontend (NGINX) to localhost:3000
+    depends_on:
+      - backend
+    networks:
+      - gaia-network
+
+  frontend:
+    image: ${GAIA_FRONTEND_IMAGE:-gaiaframework/frontend}
+    container_name: gaiaframework-frontend
+    env_file:
+      - .env.frontend.example
+      - path: .env.frontend
+        required: false
+    volumes:
+      - ./infra/compose/self-hosted/backend-upstream.conf:/etc/nginx/conf.d/00-gaia-upstream.conf:ro
+    ports:
+      - "3002:80"  # Map frontend (NGINX) to localhost:3002
+    depends_on:
+      - backend
+    networks:
+      - gaia-network
+
+  db:
+    image: pgvector/pgvector:pg17
+    ports:
+      - "${GAIA_DEV_POSTGRES_BIND_ADDRESS:-127.0.0.1}:5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DATABASE_NAME:-gaia}
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - default
+      - gaia-network
+
+  neo4j:
+    image: neo4j:5
+    container_name: neo4j
+    ports:
+      - "${GAIA_DEV_NEO4J_BIND_ADDRESS:-127.0.0.1}:7474:7474"  # HTTP interface
+      - "${GAIA_DEV_NEO4J_BIND_ADDRESS:-127.0.0.1}:7687:7687"  # Bolt protocol
+    environment:
+      NEO4J_AUTH: "neo4j/${GAIA_DEV_NEO4J_PASSWORD:-test1234}"
+    restart: unless-stopped
+    networks:
+      - default
+      - gaia-network
+
+  redis:
+    image: redis:7
+    container_name: gaia-redis
+    ports:
+      - "${GAIA_DEV_REDIS_BIND_ADDRESS:-127.0.0.1}:6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - gaia-network
+
+  jaeger:
+    profiles: ["observability"]
+    image: jaegertracing/all-in-one:latest
+    container_name: jaeger
+    ports:
+      - "16686:16686" # Jaeger UI
+    networks:
+      - gaia-network
+
+  zipkin:
+    profiles: ["observability"]
+    image: openzipkin/zipkin:latest
+    container_name: zipkin
+    ports:
+      - "9411:9411" # Zipkin UI and API
+    networks:
+      - gaia-network
+
+  otel-collector:
+    profiles: ["observability"]
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: otel-collector
+    command: ["--config=/etc/otel-collector.yaml"]
+    volumes:
+      - ./infra/observability/otel/otel-collector.local.yaml:/etc/otel-collector.yaml
+    ports:
+      - "4318:4318"   # OTLP HTTP receiver (from the app)
+      - "55681:55681" # OTLP gRPC
+      - "4317:4317"   # OTLP gRPC
+    networks:
+      - gaia-network
+    depends_on:
+      - zipkin
+      - jaeger
+      - prometheus
+  
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/observability/prometheus/prometheus.default.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - gaia-network
+    secrets:
+      - gaia_metrics_token
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    ports:
+      - "${GAIA_DEV_MAILPIT_BIND_ADDRESS:-127.0.0.1}:8025:8025" # Web UI
+      - "${GAIA_DEV_MAILPIT_BIND_ADDRESS:-127.0.0.1}:1025:1025" # SMTP
+    networks:
+      - gaia-network
+
+networks:
+  gaia-network:
+    name: gaia-network
+    driver: bridge
+
+volumes:
+  backend-data:
+  pgdata:
+  redis-data:
+
+secrets:
+  gaia_metrics_token:
+    file: ./infra/observability/prometheus/secrets/gaia_metrics_token.txt
