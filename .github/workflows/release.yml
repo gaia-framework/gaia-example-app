@@ -56,6 +56,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: gaia-framework/.github/.github/workflows/sync-release.yml@66e45b91257aa3bbf0b8c35f3366330efc283ef1
+    uses: gaia-framework/.github/.github/workflows/sync-release.yml@857a29848d566ed737126f5d39b10b83fc7e8132
     with:
       release-tag: ${{ inputs.tag }}
