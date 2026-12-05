@@ -1,7 +1,7 @@
 {
   "name": "gaia-example-app",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "main": "build/index.js",
   "type": "module",
   "scripts": {
@@ -55,7 +55,7 @@
   "dependencies": {
     "@gaia-framework/action-executor-core": "1.2.2",
     "@gaia-framework/arduino-serial-runtime": "1.0.0",
-    "@gaia-framework/backend-core": "7.0.0",
+    "@gaia-framework/backend-core": "7.1.0",
     "@gaia-framework/connected-device-protocol": "1.1.3",
     "@gaia-framework/device-runtime-cli": "1.2.2",
     "@gaia-framework/device-runtime-core": "1.3.2",

@@ -46,6 +46,26 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@aws-sdk/client-bedrock-runtime@npm:3.1149.0":
+  version: 3.1149.0
+  resolution: "@aws-sdk/client-bedrock-runtime@npm:3.1149.0"
+  dependencies:
+    "@aws-sdk/core": "npm:^3.978.2"
+    "@aws-sdk/credential-provider-node": "npm:^3.972.85"
+    "@aws-sdk/eventstream-handler-node": "npm:^3.972.36"
+    "@aws-sdk/middleware-eventstream": "npm:^3.972.31"
+    "@aws-sdk/middleware-websocket": "npm:^3.972.55"
+    "@aws-sdk/token-providers": "npm:3.1149.0"
+    "@aws-sdk/types": "npm:^3.974.6"
+    "@smithy/core": "npm:^3.35.2"
+    "@smithy/fetch-http-handler": "npm:^5.8.0"
+    "@smithy/node-http-handler": "npm:^4.12.1"
+    "@smithy/types": "npm:^4.19.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/1fc76738dab9d3199b490e866a3caf02befa657f5cd23b50b239132b46decb3eda57df7aeca02bbb4d7f4564e75f14211a824ed4c87321b7d5d9fad1b0b0f870
+  languageName: node
+  linkType: hard
+
 "@aws-sdk/client-polly@npm:^3.1149.0":
   version: 3.1152.0
   resolution: "@aws-sdk/client-polly@npm:3.1152.0"
@@ -96,6 +116,22 @@ __metadata:
     bowser: "npm:^2.11.0"
     tslib: "npm:^2.6.2"
   checksum: 10c0/5f5e14629cf26d4c9d4a09e95cfb1bbd4ec880f4eb94d7bcecfd00a6099ab716bf4871e581dbd5a89cd5a06e13621871b54006aa6a36bf1d385d20816813e337
+  languageName: node
+  linkType: hard
+
+"@aws-sdk/core@npm:^3.981.3":
+  version: 3.981.3
+  resolution: "@aws-sdk/core@npm:3.981.3"
+  dependencies:
+    "@aws-sdk/types": "npm:^3.975.2"
+    "@aws-sdk/xml-builder": "npm:^3.972.44"
+    "@aws/lambda-invoke-store": "npm:^0.3.0"
+    "@smithy/core": "npm:^3.42.0"
+    "@smithy/signature-v4": "npm:^5.7.6"
+    "@smithy/types": "npm:^4.21.0"
+    bowser: "npm:^2.11.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/4eae4a0630c558ff1a2011fd5221b4839ac78295eac6ef67c9ebca0187b795bdc68bcfc9e97ff97df143afbc092ba1f6871345360fed2f743579e13d9a185d26
   languageName: node
   linkType: hard
 
@@ -261,6 +297,37 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@aws-sdk/middleware-websocket@npm:^3.972.55":
+  version: 3.972.69
+  resolution: "@aws-sdk/middleware-websocket@npm:3.972.69"
+  dependencies:
+    "@aws-sdk/core": "npm:^3.981.3"
+    "@aws-sdk/types": "npm:^3.975.2"
+    "@smithy/core": "npm:^3.42.0"
+    "@smithy/fetch-http-handler": "npm:^5.8.1"
+    "@smithy/signature-v4": "npm:^5.7.6"
+    "@smithy/types": "npm:^4.21.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/108b08fb5ff0a05015982a8a0aed6d93d47c1a96a8da75434f76b45c5a0e87bf4799fdd435a391ef4a061398372481c889b08ca7402a360adbc1cb392fc36471
+  languageName: node
+  linkType: hard
+
+"@aws-sdk/nested-clients@npm:^3.997.47":
+  version: 3.998.6
+  resolution: "@aws-sdk/nested-clients@npm:3.998.6"
+  dependencies:
+    "@aws-sdk/core": "npm:^3.981.3"
+    "@aws-sdk/signature-v4-multi-region": "npm:^3.996.53"
+    "@aws-sdk/types": "npm:^3.975.2"
+    "@smithy/core": "npm:^3.42.0"
+    "@smithy/fetch-http-handler": "npm:^5.8.1"
+    "@smithy/node-http-handler": "npm:^4.14.2"
+    "@smithy/types": "npm:^4.21.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/6db400659c19e008f06f872a8e8c3b76c348eec3ba547f1c9c5f774be259d8e935e1ca5f74eb2417107c23964d969ebbeb3605cdada40853f7b1264cd57d995e
+  languageName: node
+  linkType: hard
+
 "@aws-sdk/nested-clients@npm:^3.997.48":
   version: 3.997.48
   resolution: "@aws-sdk/nested-clients@npm:3.997.48"
@@ -289,6 +356,32 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@aws-sdk/signature-v4-multi-region@npm:^3.996.53":
+  version: 3.996.53
+  resolution: "@aws-sdk/signature-v4-multi-region@npm:3.996.53"
+  dependencies:
+    "@aws-sdk/types": "npm:^3.975.2"
+    "@smithy/signature-v4": "npm:^5.7.6"
+    "@smithy/types": "npm:^4.21.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/6eaae0054dd6b9f171a79f7304eac9d67fbeb3abfd7198b2ed25ce8c35eae90e54773ffa592b57237cba81178db3942e08bc85abe153b5f98bf029ae2b3d27bc
+  languageName: node
+  linkType: hard
+
+"@aws-sdk/token-providers@npm:3.1149.0":
+  version: 3.1149.0
+  resolution: "@aws-sdk/token-providers@npm:3.1149.0"
+  dependencies:
+    "@aws-sdk/core": "npm:^3.978.2"
+    "@aws-sdk/nested-clients": "npm:^3.997.47"
+    "@aws-sdk/types": "npm:^3.974.6"
+    "@smithy/core": "npm:^3.35.2"
+    "@smithy/types": "npm:^4.19.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/e58ea6c4000a40f0ce785d7b4494a8f7a8abc76876fd8f3f20028621fe1d23ace999270f6cc40785966ec264f9b23d5a5dedf9fa7dd2fda0c07809a5e51f3fa2
+  languageName: node
+  linkType: hard
+
 "@aws-sdk/token-providers@npm:3.1150.0":
   version: 3.1150.0
   resolution: "@aws-sdk/token-providers@npm:3.1150.0"
@@ -313,6 +406,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@aws-sdk/types@npm:^3.975.2":
+  version: 3.975.2
+  resolution: "@aws-sdk/types@npm:3.975.2"
+  dependencies:
+    "@smithy/types": "npm:^4.21.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/7a4aa35430c90ac8b947a05f8e2df1d1b05c62684719d01c9d594863f4eaacb09426c0c7559bc46b28f509587c64535fe909764120f58cf05e687aebc97ad032
+  languageName: node
+  linkType: hard
+
 "@aws-sdk/xml-builder@npm:^3.972.41":
   version: 3.972.41
   resolution: "@aws-sdk/xml-builder@npm:3.972.41"
@@ -320,6 +423,16 @@ __metadata:
     "@smithy/types": "npm:^4.19.0"
     tslib: "npm:^2.6.2"
   checksum: 10c0/655d7772c35e72b453ca9e2ceb184f43b406f54971d4192729fddabcb80f3d7c504ff3c31fde61a7bce1875c72abe7096cacafee2d608a9bd81178316ca74ccb
+  languageName: node
+  linkType: hard
+
+"@aws-sdk/xml-builder@npm:^3.972.44":
+  version: 3.972.44
+  resolution: "@aws-sdk/xml-builder@npm:3.972.44"
+  dependencies:
+    "@smithy/types": "npm:^4.21.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/8610d4553fffd039378b6100f07ec97aea931cd101fc57a020bdb7b368c4545edcacd935502a82bd7379653dd21cfdecf32980b8733ee6ec0435a7b736e9a919
   languageName: node
   linkType: hard
 
@@ -1645,12 +1758,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gaia-framework/backend-core@npm:7.0.0":
-  version: 7.0.0
-  resolution: "@gaia-framework/backend-core@npm:7.0.0"
+"@gaia-framework/backend-core@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@gaia-framework/backend-core@npm:7.1.0"
   dependencies:
     "@anthropic-ai/foundry-sdk": "npm:^1.0.0"
     "@anthropic-ai/sdk": "npm:^1.1.0"
+    "@aws-sdk/client-bedrock-runtime": "npm:3.1149.0"
     "@aws-sdk/client-polly": "npm:^3.1149.0"
     "@aws-sdk/client-s3": "npm:3.1149.0"
     "@azure-rest/ai-document-intelligence": "npm:1.1.0"
@@ -1789,7 +1903,7 @@ __metadata:
   bin:
     gaia-backend: bin/gaia-backend.js
     gaia-recovery: build/src/modules/workspaces/infrastructure/recovery/operator/RunRecoveryDeployment.js
-  checksum: 10c0/18a1a15bbc6c72922a6d77d6db8133979005cba6358d1edeede369bb7be9f3c66c706ab3f48b543a42f6fdec7725f12847569d187c82886a6e86ec8fa6a098b3
+  checksum: 10c0/d9df3b5fbbe0e585364762f592a8a13a7e4fec3c3bdecdbbc6bcef0d974d9e3de4853c9b1a8e10648c964a01ecfb992296f6914d8789bc60d12aca4b9a34119e
   languageName: node
   linkType: hard
 
@@ -6153,6 +6267,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@smithy/core@npm:^3.39.0, @smithy/core@npm:^3.42.0":
+  version: 3.42.0
+  resolution: "@smithy/core@npm:3.42.0"
+  dependencies:
+    "@smithy/types": "npm:^4.21.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/040b121f0772110cd6b2937562ac3a8bdce3c76e1efba5c560dc449a6133fd2de430645ee2b0b260afed18624b1e68ba85ef95f2c6cb93c415ee5ba1fe7c4c3a
+  languageName: node
+  linkType: hard
+
 "@smithy/credential-provider-imds@npm:^4.5.2":
   version: 4.5.2
   resolution: "@smithy/credential-provider-imds@npm:4.5.2"
@@ -6175,6 +6299,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@smithy/fetch-http-handler@npm:^5.8.1":
+  version: 5.8.1
+  resolution: "@smithy/fetch-http-handler@npm:5.8.1"
+  dependencies:
+    "@smithy/core": "npm:^3.39.0"
+    "@smithy/types": "npm:^4.20.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/d1715fe9cc4845f172f974c17499cabaf0df17ae746187a9b5806237427aef4fda42ba9ce182e1e44262246264f9dd0c3612e04e1a70e21912c7a28f70ad2c83
+  languageName: node
+  linkType: hard
+
 "@smithy/node-http-handler@npm:4.12.1, @smithy/node-http-handler@npm:^4.12.1":
   version: 4.12.1
   resolution: "@smithy/node-http-handler@npm:4.12.1"
@@ -6186,6 +6321,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@smithy/node-http-handler@npm:^4.14.2":
+  version: 4.14.2
+  resolution: "@smithy/node-http-handler@npm:4.14.2"
+  dependencies:
+    "@smithy/core": "npm:^3.39.0"
+    "@smithy/types": "npm:^4.20.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/4cc882ecbc34fd763ed18a8a8325a425252f7a75d1231d1f6a7d916382d917bbef9b4c74c107875ad1ffa81578bda2867c65889c5e2c0be8fb0de6b1ce997f90
+  languageName: node
+  linkType: hard
+
 "@smithy/signature-v4@npm:^5.7.4":
   version: 5.7.4
   resolution: "@smithy/signature-v4@npm:5.7.4"
@@ -6194,6 +6340,17 @@ __metadata:
     "@smithy/types": "npm:^4.19.0"
     tslib: "npm:^2.6.2"
   checksum: 10c0/4b8b00ea25122f4fe2233160f8b9e98841fbd1d91004d78e4dba58e34a31d741de0915e3108ef40f2130677fedb7b3a947a8a6d701b06c5117a6f8d05006de58
+  languageName: node
+  linkType: hard
+
+"@smithy/signature-v4@npm:^5.7.6":
+  version: 5.7.6
+  resolution: "@smithy/signature-v4@npm:5.7.6"
+  dependencies:
+    "@smithy/core": "npm:^3.42.0"
+    "@smithy/types": "npm:^4.21.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/9ac536589c2593d4e0fc4084921945a40c98e67af29a13cbf968ea34bc9d97d06cdb6b5821b36e166d002f463064761bf340cf19b9018043cfe07fd6def24222
   languageName: node
   linkType: hard
 
@@ -6212,6 +6369,15 @@ __metadata:
   dependencies:
     tslib: "npm:^2.6.2"
   checksum: 10c0/0e9f026e1774aa0089ebd4b67abef7215b09869bd41afc9affdd3382c91e5e3ae4daac54eb2e6b8262c5deaf37019ca7c15e77bcc4be311a69681a40ae047ab0
+  languageName: node
+  linkType: hard
+
+"@smithy/types@npm:^4.20.0, @smithy/types@npm:^4.21.0":
+  version: 4.21.0
+  resolution: "@smithy/types@npm:4.21.0"
+  dependencies:
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/1dc028f8dc8b7b61129b8e51d7558686d74191938ebea47964c7d50bcb493362af666fd1fdcd9deb285e4d1d603cc38f1e62f7134a93c65a86fc7876d4607c72
   languageName: node
   linkType: hard
 
@@ -9580,7 +9746,7 @@ __metadata:
   dependencies:
     "@gaia-framework/action-executor-core": "npm:1.2.2"
     "@gaia-framework/arduino-serial-runtime": "npm:1.0.0"
-    "@gaia-framework/backend-core": "npm:7.0.0"
+    "@gaia-framework/backend-core": "npm:7.1.0"
     "@gaia-framework/connected-device-protocol": "npm:1.1.3"
     "@gaia-framework/device-runtime-cli": "npm:1.2.2"
     "@gaia-framework/device-runtime-core": "npm:1.3.2"
