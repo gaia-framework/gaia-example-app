@@ -1,4 +1,5 @@
 import { ToolSpec, BaseTool, defineFunctionToolSchemas, ToolFunctionSpec } from "@gaia-framework/backend-core";
+import { getInventoryLevel, inventorySchemas } from "./inventory.js";
 import {
   approvalRequiredSendDemoMessageSchema,
   sendDemoMessage,
@@ -71,6 +72,10 @@ export const toolSpec: ToolSpec = {
   description: "Get deterministic demo content or exercise approval-gated actions.",
   isEnabled: true,
   functions: [
+    {
+      schema: inventorySchemas.get_inventory_level,
+      handler: getInventoryLevel,
+    },
     {
       schema: externalToolSchemas.get_news,
       handler: async (args: any) => getNews(args.topic)
