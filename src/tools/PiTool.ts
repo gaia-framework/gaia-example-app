@@ -12,7 +12,7 @@ import { connectedDeviceIdParameter } from "./connectedDeviceSchema.js";
 const piToolSchemas = defineFunctionToolSchemas({
   sensor_read_temperature: {
     name: "sensor_read_temperature",
-    description: "Read a temperature sensor from a connected Pi device runtime.",
+    description: "Read a temperature sensor on the selected Pi. The default sensor is ambient. Specify bench for the sensor used by the Pi temperature event stream.",
     parameters: {
       type: "object",
       properties: {

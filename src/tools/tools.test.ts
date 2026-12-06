@@ -14,6 +14,26 @@ import {
 import { PiTool, createCameraCapturePayload } from "./PiTool.js";
 import { LightsTool } from "./LightsTool.js";
 import { CONNECTED_DEVICE_ID_PATTERN } from "./connectedDeviceSchema.js";
+import knex from "knex";
+import { inventorySchemas, readInventoryItem } from "./inventory.js";
+import { up as createInventoryTable } from "../migrations/20261125000100_create_example_inventory_items.js";
+import { toolSpec } from "./tools.js";
+
+test("an ordinary registered inventory function reads the app table and distinguishes a missing SKU from zero stock", async () => {
+  const entry = toolSpec.functions.find(fn => fn.schema.name === "get_inventory_level");
+  assert.equal(entry?.schema, inventorySchemas.get_inventory_level);
+  const database = knex({ client: "better-sqlite3", connection: { filename: ":memory:" }, useNullAsDefault: true });
+
+  try {
+    await createInventoryTable(database);
+    await database("example_inventory_items").insert({ sku: "SKU-42", name: "Sensor", quantity: 0 });
+
+    assert.deepEqual(await readInventoryItem(database, "SKU-42"), { sku: "SKU-42", name: "Sensor", quantity: 0 });
+    await assert.rejects(readInventoryItem(database, "unknown"), /does not exist/);
+  } finally {
+    await database.destroy();
+  }
+});
 
 test("external message tool declares an always-on approval policy and collapses only its body", () => {
   assert.deepEqual(sendDemoMessageApproval, {
