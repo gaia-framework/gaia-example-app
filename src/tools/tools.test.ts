@@ -14,6 +14,51 @@ import {
 import { PiTool, createCameraCapturePayload } from "./PiTool.js";
 import { LightsTool } from "./LightsTool.js";
 import { CONNECTED_DEVICE_ID_PATTERN } from "./connectedDeviceSchema.js";
+import type { Knex } from "knex";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { copyFile, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createConfigServiceFromFiles, initializeGaiaRuntimeContext } from "@gaia-framework/backend-core";
+import { inventorySchemas } from "./inventory.js";
+import { up as createInventoryTable } from "../migrations/20261125000100_create_example_inventory_items.js";
+import { toolSpec } from "./tools.js";
+
+test("an ordinary registered inventory function reads the app table and distinguishes a missing SKU from zero stock", async t => {
+  const entry = toolSpec.functions.find(fn => fn.schema.name === "get_inventory_level");
+  assert.equal(entry?.schema, inventorySchemas.get_inventory_level);
+  assert.ok(entry);
+  const directory = await mkdtemp(path.join(tmpdir(), "gaia-inventory-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+  await copyFile(new URL("../../config.yaml", import.meta.url), path.join(directory, "config.yaml"));
+  await writeFile(path.join(directory, "config.test.yaml"), JSON.stringify({
+    auth: {
+      jwtIssuer: "https://inventory.example.test",
+      accessTokens: {
+        activeKid: "test",
+        privateKeyPemBase64: Buffer.from(privateKey.export({ type: "pkcs8", format: "pem" })).toString("base64"),
+        publicKeysJson: JSON.stringify({ test: Buffer.from(publicKey.export({ type: "spki", format: "pem" })).toString("base64") }),
+      },
+      refreshTokens: { hmacKey: randomBytes(48).toString("base64url") },
+      csrfHmacKey: randomBytes(48).toString("base64url"),
+    },
+    database: { type: "sqlite", sqlite: { filename: ":memory:" } },
+    objectStorage: { enabled: false, provider: "filesystem" },
+  }));
+  const config = createConfigServiceFromFiles({ basePath: directory, envName: "test", cache: false });
+  const database = initializeGaiaRuntimeContext(config).container.get<Knex>(Symbol.for("KnexClient"));
+
+  try {
+    await createInventoryTable(database);
+    await database("example_inventory_items").insert({ sku: "SKU-42", name: "Sensor", quantity: 0 });
+
+    assert.deepEqual(await entry.handler({ sku: "SKU-42" }, "owner"), { sku: "SKU-42", name: "Sensor", quantity: 0 });
+    await assert.rejects(async () => entry.handler({ sku: "unknown" }, "owner"), /does not exist/);
+  } finally {
+    await database.destroy();
+  }
+});
 
 test("external message tool declares an always-on approval policy and collapses only its body", () => {
   assert.deepEqual(sendDemoMessageApproval, {

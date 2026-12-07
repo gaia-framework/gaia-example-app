@@ -12,6 +12,14 @@ From the repository root, install the dependencies described in [Application set
 
 These commands can run without a physical device or model-provider credentials. The [firmware guide](firmware-projects.md) covers compiling the generated sketches.
 
+### Watchers with a virtual Pi
+
+Use a version of `@gaia-framework/backend-core` that includes Watchers. When testing an unreleased Framework change, use the matching local Framework packages for both the API and worker. Before running the Pi test, check that an authenticated `GET /api/v1/watchers` returns HTTP 200 on your test backend. An empty watcher list is a valid starting state.
+
+Start the example backend with Watchers, the scheduler worker, and Media storage enabled. For standalone local testing, use filesystem storage. In distributed mode, initialize the configured Azure Blob container on your local Azurite instance and use the same storage settings on the API and worker. Set `GAIA_ACCEPTANCE_API_BASE` and `GAIA_ACCEPTANCE_ORIGIN` to your local API base URL and frontend origin. Supply a test user's `GAIA_ACCEPTANCE_EMAIL` and `GAIA_ACCEPTANCE_PASSWORD` or `GAIA_ACCEPTANCE_API_KEY`, then run `yarn acceptance:pi-watchers`.
+
+The virtual Pi publishes bench readings over WebSocket and answers an ambient sensor poll. Its motion rule invokes the virtual camera and publishes a snapshot to Media. The test replays the same source event and verifies one event, command, rule execution, and Media item. It removes the test watchers, Media and device afterward.
+
 ## Compose configuration
 
 With Docker Compose v2 installed, run the checks for both development and self-hosted configurations:

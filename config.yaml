@@ -106,6 +106,10 @@ queues:
     memory: {}
   defaultProvider: ${QUEUE_PROVIDER:-memory}
 
+watchers:
+  enabled: ${WATCHERS_ENABLED:-true}
+  pollIntervalMs: ${WATCHERS_POLL_INTERVAL_MS:-15000}
+
 tools:
   defaults:
     enabled: ${TOOLS_DEFAULTS_ENABLED:-false}
@@ -122,6 +126,8 @@ tools:
       enabled: ${APPROVAL_DEMO_TOOL_ENABLED:-true}
     scheduledTasks:
       enabled: ${SCHEDULED_TASK_TOOL_ENABLED:-true}
+    watchers:
+      enabled: ${WATCHERS_TOOL_ENABLED:-true}
     helloWorld:
       enabled: true
 

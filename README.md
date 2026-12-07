@@ -33,6 +33,7 @@ Open Codex in the app repository and ask, “Use `$build-gaia-app` to add a read
 | Register tools and model providers | [Application registrations](src/backendOptions.ts) and [extension guide](docs/extending-the-app.md) |
 | Serve a custom route and describe it in OpenAPI | [Router registration](src/routers/registerRouters.ts) and [OpenAPI guide](docs/openapi.md) |
 | Add an application database migration | [Inventory migration](src/migrations/20261125000100_create_example_inventory_items.ts) |
+| Observe application data from chat or a watcher | [Inventory tool](src/tools/inventory.ts) reads an existing SKU using the same registration in the API and workers. |
 | Connect a Linux agent, Raspberry Pi or Arduino | [Connected devices](docs/connected-devices.md) |
 | Run the tests for an installed example | [Testing](docs/testing.md) |
 
