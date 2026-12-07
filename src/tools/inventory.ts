@@ -1,5 +1,5 @@
-import { createKnexConfig, defineFunctionToolSchemas, services } from "@gaia-framework/backend-core";
-import knex, { type Knex } from "knex";
+import { initializeGaiaRuntimeContext, defineFunctionToolSchemas, services } from "@gaia-framework/backend-core";
+import type { Knex } from "knex";
 
 interface InventoryItem {
   sku: string;
@@ -22,7 +22,9 @@ export const inventorySchemas = defineFunctionToolSchemas({
   },
 });
 
-export async function readInventoryItem(database: Knex, sku: string): Promise<InventoryItem> {
+export async function getInventoryLevel({ sku }: { sku: string }): Promise<InventoryItem> {
+  const { container } = initializeGaiaRuntimeContext(services.config);
+  const database = container.get<Knex>(Symbol.for("KnexClient"));
   const item = await database<InventoryItem>("example_inventory_items")
     .select("sku", "name", "quantity")
     .where({ sku })
@@ -31,15 +33,4 @@ export async function readInventoryItem(database: Knex, sku: string): Promise<In
   if (!item) throw new Error("The requested inventory SKU does not exist.");
 
   return item;
-}
-
-export async function getInventoryLevel({ sku }: { sku: string }): Promise<InventoryItem> {
-  const config = services.config;
-  const database = knex(createKnexConfig(config)[config.getString("database.type")]);
-
-  try {
-    return await readInventoryItem(database, sku);
-  } finally {
-    await database.destroy();
-  }
 }

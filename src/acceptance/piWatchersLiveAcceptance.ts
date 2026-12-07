@@ -245,15 +245,24 @@ async function main() {
     runtime?.stop();
     await delay(200);
 
-    const cleanup = await Promise.allSettled(watcherIds.map(id => api.request(`/watchers/${id}`, { method: "DELETE" })));
-    if (deviceId) {
-      for (const image of await cameraMedia(deviceId)) await api.request(`/media/${image.id}`, { method: "DELETE" });
-      await post(`/connected-devices/${deviceId}/revoke`);
-      await api.request(`/connected-devices/${deviceId}`, { method: "DELETE" });
+    const failures: unknown[] = [];
+    async function attempt(action: () => Promise<unknown>) {
+      try { await action(); } catch (error) { failures.push(error); }
     }
-    await rm(root, { recursive: true, force: true });
-    const failure = cleanup.find(result => result.status === "rejected");
-    if (failure?.status === "rejected") throw failure.reason;
+
+    await Promise.all(watcherIds.map(id => attempt(() => api.request(`/watchers/${id}`, { method: "DELETE" }))));
+    if (deviceId) {
+      const id = deviceId;
+      await attempt(async () => {
+        const images = await cameraMedia(id);
+        await Promise.all(images.map(image => attempt(() => api.request(`/media/${image.id}`, { method: "DELETE" }))));
+      });
+      await attempt(() => post(`/connected-devices/${id}/revoke`));
+      await attempt(() => api.request(`/connected-devices/${id}`, { method: "DELETE" }));
+    }
+    await attempt(() => rm(root, { recursive: true, force: true }));
+    if (!process.env.GAIA_ACCEPTANCE_API_KEY) await attempt(() => post("/auth/logout", {}));
+    if (failures.length) throw new AggregateError(failures, "Pi watcher acceptance cleanup failed.");
   }
 }
 
