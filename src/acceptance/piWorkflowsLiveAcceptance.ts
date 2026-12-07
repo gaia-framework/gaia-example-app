@@ -63,11 +63,17 @@ function get<T>(path: string, signal: AbortSignal) {
 
 async function until<T>(label: string, read: (signal: AbortSignal) => Promise<T | undefined>): Promise<T> {
   const deadline = AbortSignal.timeout(90_000);
-  while (!deadline.aborted) {
-    const result = await read(AbortSignal.any([deadline, AbortSignal.timeout(15_000)]));
-    if (result !== undefined) return result;
-    await sleep(400, undefined, { signal: deadline });
+  try {
+    while (!deadline.aborted) {
+      const result = await read(AbortSignal.any([deadline, AbortSignal.timeout(15_000)]));
+      if (result !== undefined) return result;
+      await sleep(400, undefined, { signal: deadline });
+    }
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause : undefined;
+    if (!deadline.aborted || (error !== deadline.reason && cause !== deadline.reason)) throw error;
   }
+
   throw new Error("Timed out waiting for " + label);
 }
 
