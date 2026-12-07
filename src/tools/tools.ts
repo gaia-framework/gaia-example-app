@@ -74,6 +74,11 @@ export const toolSpec: ToolSpec = {
   functions: [
     {
       schema: inventorySchemas.get_inventory_level,
+      outputSchema: {
+        type: "object",
+        properties: { sku: { type: "string" }, name: { type: "string" }, quantity: { type: "number" } },
+        required: ["sku", "name", "quantity"],
+      },
       handler: getInventoryLevel,
     },
     {

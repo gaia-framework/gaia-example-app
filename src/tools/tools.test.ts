@@ -28,6 +28,7 @@ test("an ordinary registered inventory function reads the app table and distingu
   const entry = toolSpec.functions.find(fn => fn.schema.name === "get_inventory_level");
   assert.equal(entry?.schema, inventorySchemas.get_inventory_level);
   assert.ok(entry);
+  assert.deepEqual(entry.outputSchema?.required, ["sku", "name", "quantity"]);
   const directory = await mkdtemp(path.join(tmpdir(), "gaia-inventory-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
