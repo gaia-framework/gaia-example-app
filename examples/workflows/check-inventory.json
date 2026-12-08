@@ -1,0 +1,63 @@
+{
+  "name": "Check inventory",
+  "draft": {
+    "schemaVersion": 1,
+    "entry": "lookup",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sku"
+      ],
+      "properties": {
+        "sku": {
+          "type": "string"
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "lookup",
+        "kind": "tool",
+        "function": {
+          "kind": "registered",
+          "name": "get_inventory_level"
+        },
+        "arguments": {
+          "sku": {
+            "from": "input",
+            "path": [
+              "sku"
+            ]
+          }
+        }
+      },
+      {
+        "id": "result",
+        "kind": "output",
+        "value": {
+          "from": "step",
+          "nodeId": "lookup",
+          "path": []
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "show-result",
+        "from": "lookup",
+        "outcome": "success",
+        "to": "result"
+      }
+    ],
+    "layout": {
+      "lookup": {
+        "x": 80,
+        "y": 140
+      },
+      "result": {
+        "x": 400,
+        "y": 140
+      }
+    }
+  }
+}
