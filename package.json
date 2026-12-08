@@ -29,6 +29,7 @@
     "device:linux:service": "bash scripts/linux-agent-service.sh",
     "acceptance:linux-agent": "yarn build && node build/acceptance/linuxAgentLiveAcceptance.js",
     "acceptance:pi-connected-device": "yarn build && node build/acceptance/piMqttLiveAcceptance.js",
+    "acceptance:pi-workflows": "yarn build && node build/acceptance/piWorkflowsLiveAcceptance.js",
     "acceptance:pi-watchers": "yarn build && node build/acceptance/piWatchersLiveAcceptance.js",
     "acceptance:pi-mqtt": "yarn build && node build/acceptance/piMqttLiveAcceptance.js",
     "acceptance:mqtt-cancellation": "yarn build && node build/acceptance/mqttCancellationLiveAcceptance.js",

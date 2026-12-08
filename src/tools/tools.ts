@@ -67,15 +67,26 @@ export class HelloWorldTool extends BaseTool {
   }
 }
 
+const inventoryFunction = {
+  schema: inventorySchemas.get_inventory_level,
+  outputSchema: {
+    type: "object",
+    properties: {
+      sku: { type: "string" },
+      name: { type: "string" },
+      quantity: { type: "number" },
+    },
+    required: ["sku", "name", "quantity"],
+  },
+  handler: getInventoryLevel,
+};
+
 export const toolSpec: ToolSpec = {
   id: "external",
   description: "Get deterministic demo content or exercise approval-gated actions.",
   isEnabled: true,
   functions: [
-    {
-      schema: inventorySchemas.get_inventory_level,
-      handler: getInventoryLevel,
-    },
+    inventoryFunction,
     {
       schema: externalToolSchemas.get_news,
       handler: async (args: any) => getNews(args.topic)
