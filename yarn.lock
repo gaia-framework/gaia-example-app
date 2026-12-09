@@ -1758,9 +1758,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gaia-framework/backend-core@npm:7.4.0":
-  version: 7.4.0
-  resolution: "@gaia-framework/backend-core@npm:7.4.0"
+"@gaia-framework/backend-core@npm:7.5.0":
+  version: 7.5.0
+  resolution: "@gaia-framework/backend-core@npm:7.5.0"
   dependencies:
     "@anthropic-ai/foundry-sdk": "npm:^1.0.0"
     "@anthropic-ai/sdk": "npm:^1.1.0"
@@ -1922,7 +1922,7 @@ __metadata:
     gaia-backend: bin/gaia-backend.js
     gaia-recovery: build/src/modules/workspaces/infrastructure/recovery/operator/RunRecoveryDeployment.js
     gaia-workflow-canary: bin/gaia-workflow-canary.mjs
-  checksum: 10c0/6353e357b11f3c0f56d1500b2fdfcc5f51c05de83aff82756d23a4c9f0857aa4e1061dcf398f65ce525dadf5724c533122683d319d88a165482e561f31b8194a
+  checksum: 10c0/f6658733f98ff474af4db940ea612a5ef470712085caa63d6467cf77775fb0c10579e47747fe3de9502371dad8e4af25c82291288be84c343ec97eab883c8571
   languageName: node
   linkType: hard
 
@@ -10562,7 +10562,7 @@ __metadata:
   dependencies:
     "@gaia-framework/action-executor-core": "npm:1.2.2"
     "@gaia-framework/arduino-serial-runtime": "npm:1.0.0"
-    "@gaia-framework/backend-core": "npm:7.4.0"
+    "@gaia-framework/backend-core": "npm:7.5.0"
     "@gaia-framework/connected-device-protocol": "npm:1.1.3"
     "@gaia-framework/device-runtime-cli": "npm:1.2.2"
     "@gaia-framework/device-runtime-core": "npm:1.3.3"
