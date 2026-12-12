@@ -21,6 +21,14 @@ ai:
       openai:
         enabled: ${OPENAI_LLM_PROVIDER_ENABLED:-true}
         apiKey: ${OPENAI_API_KEY:-""}
+        audioSegmentSeconds: ${OPENAI_AUDIO_SEGMENT_SECONDS:-900}
+        videoUnderstanding:
+          maxHostedVideoBytes: ${OPENAI_MAX_HOSTED_VIDEO_BYTES:-500000000}
+          # Use [client, server] for both, or [server] to require OpenAI uploads.
+          # The first permitted mode is the default unless explicitly overridden.
+          allowedExecutionModes: [client]
+          # defaultExecutionMode: client
+          hostedFileExpirySeconds: ${OPENAI_VIDEO_FILE_EXPIRY_SECONDS:-3600}
     options:
       maxToolCallIterations: ${GAIA_MAX_TOOL_CALL_ITERATIONS:-100}
 
@@ -84,6 +92,14 @@ database:
 objectStorage:
   enabled: ${BLOB_STORAGE_ENABLED:-true}
   provider: ${BLOB_STORAGE_PROVIDER:-filesystem}
+  maxGeneratedVideoBytes: ${BLOB_STORAGE_MAX_GENERATED_VIDEO_BYTES:-134217728}
+  # Authenticated multipart MP4 uploads use a separate limit from inline media.
+  maxVideoUploadBytes: ${BLOB_STORAGE_MAX_VIDEO_UPLOAD_BYTES:-1073741824}
+  maxAudioUploadBytes: ${BLOB_STORAGE_MAX_AUDIO_UPLOAD_BYTES:-268435456}
+  maxAudioDurationSeconds: ${BLOB_STORAGE_MAX_AUDIO_DURATION_SECONDS:-7200}
+  maxAudioRecordingSeconds: ${BLOB_STORAGE_MAX_AUDIO_RECORDING_SECONDS:-120}
+  # Use a private shared directory across API instances for resumable uploads.
+  uploadStagingDirectory: ${BLOB_STORAGE_UPLOAD_STAGING_DIRECTORY:-}
   filesystem:
     rootDirectory: ${BLOB_STORAGE_FILESYSTEM_ROOT:-./data/blobs}
     bucketName: ${BLOB_STORAGE_BUCKET_NAME:-private}

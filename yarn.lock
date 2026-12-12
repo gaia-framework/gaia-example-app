@@ -1758,9 +1758,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gaia-framework/backend-core@npm:7.7.0":
-  version: 7.7.0
-  resolution: "@gaia-framework/backend-core@npm:7.7.0"
+"@gaia-framework/backend-core@npm:7.8.0":
+  version: 7.8.0
+  resolution: "@gaia-framework/backend-core@npm:7.8.0"
   dependencies:
     "@anthropic-ai/foundry-sdk": "npm:^1.0.0"
     "@anthropic-ai/sdk": "npm:^1.1.0"
@@ -1872,7 +1872,7 @@ __metadata:
     node-cron: "npm:^4.6.0"
     nodemailer: "npm:^10.1.4"
     octokit: "npm:^5.0.5"
-    openai: "npm:7.68.0"
+    openai: "npm:7.73.0"
     openid-client: "npm:6.8.8"
     otpauth: "npm:9.5.2"
     pdf-lib: "npm:1.17.1"
@@ -1922,7 +1922,7 @@ __metadata:
     gaia-backend: bin/gaia-backend.js
     gaia-recovery: build/src/modules/workspaces/infrastructure/recovery/operator/RunRecoveryDeployment.js
     gaia-workflow-canary: bin/gaia-workflow-canary.mjs
-  checksum: 10c0/2d36b29a89860728b912299ff5054917f9f365c6d3c9568a02c00f5fa698f25b4cc96be91c80ec517d0d80f910cb6bfbf5900389da0c714be34b9f01956ca87d
+  checksum: 10c0/35c96ae7cdcd857978e6322f5dd2ff21c2eee6ed260422b00604c69875503c7fe11c29671df7b868a1851117c4d31d1b0816b186b43b3c176c57852f5b18b631
   languageName: node
   linkType: hard
 
@@ -10513,7 +10513,7 @@ __metadata:
   dependencies:
     "@gaia-framework/action-executor-core": "npm:1.2.2"
     "@gaia-framework/arduino-serial-runtime": "npm:1.0.0"
-    "@gaia-framework/backend-core": "npm:7.7.0"
+    "@gaia-framework/backend-core": "npm:7.8.0"
     "@gaia-framework/connected-device-protocol": "npm:1.1.3"
     "@gaia-framework/device-runtime-cli": "npm:1.2.2"
     "@gaia-framework/device-runtime-core": "npm:1.3.3"
@@ -13987,9 +13987,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"openai@npm:7.68.0":
-  version: 7.68.0
-  resolution: "openai@npm:7.68.0"
+"openai@npm:7.73.0":
+  version: 7.73.0
+  resolution: "openai@npm:7.73.0"
   peerDependencies:
     "@aws-sdk/credential-provider-node": ">=3.972.0 <4"
     "@smithy/hash-node": ">=4.3.0 <5"
@@ -14013,7 +14013,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10c0/2ebfe815873e687645ee7ec74615d05e4b9fde178f73f449c717deefeca4521efbf63d74b5c7a5f4d1e6dc1803f297ff733c109f082c5343f1ceeec2d5998c7c
+  checksum: 10c0/4845e90244d720f49b14c3f0d485f91f62f438c968e009cd8d055a8c446b5c8a4401d422ad34975424edd2ce810891317e8e7c43081ee9c0be6b8e8ea64a5acf
   languageName: node
   linkType: hard
 
