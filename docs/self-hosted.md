@@ -57,7 +57,7 @@ The [Dockerfile](../Dockerfile) builds and runs the backend on `ghcr.io/gaia-fra
 docker build -t gaia-example-backend:local .
 ```
 
-For the Docker Hub mirror, add `--build-arg BASE_IMAGE=docker.io/gaiaframework/base:1.0.0`. The launcher accepts the same reference in `GAIA_BASE_IMAGE`. Both accept a digest for a reproducible build. When using local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
+For the Docker Hub mirror, add `--build-arg BASE_IMAGE=docker.io/gaiaframework/base:1.9.0@sha256:7add340952e5b159315526e74a4df42c5f7960f5256711dcfad9b9d3e2361c5c`. The launcher accepts the same reference in `GAIA_BASE_IMAGE`. Both accept a digest for a reproducible build. When using local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
 
 Supply the backend environment and database connection, mount deployment-specific YAML at `/app/config.production.local.yaml`, and provide writable persistent storage at `/app/data` for local files. Check `/health/ready` after startup. The default `/api/v1/custom-router/bar` route returns `{"message":"Bar endpoint"}` and verifies that this app’s router is loaded.
 
