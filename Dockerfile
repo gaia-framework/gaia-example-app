@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=ghcr.io/gaia-framework/base:1.0.0@sha256:e41b051322a7a744fee5f9440ee6e333ba058244b5bec96c9c2f7692bfdbabbb
+ARG BASE_IMAGE=ghcr.io/gaia-framework/base:1.9.0@sha256:7add340952e5b159315526e74a4df42c5f7960f5256711dcfad9b9d3e2361c5c
 
 FROM scratch AS gaia-packages
 
