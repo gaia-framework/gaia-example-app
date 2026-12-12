@@ -71,6 +71,30 @@ The standalone backend applies pending migrations at startup, including the [exa
 
 Use `config.local.yaml` for machine-specific YAML overrides. See [Framework configuration](https://github.com/gaia-framework/gaia-framework/blob/HEAD/docs/docs/core-concepts/config.md) for file loading and environment substitution.
 
+### Audio and video in chat
+
+For a model that accepts audio and video, such as `openai/gpt-6.3-astra`, install
+FFmpeg and ffprobe on the API host and workers. Set `FFMPEG_PATH` and
+`FFPROBE_PATH` if the executables are outside the search path. Keep private
+object storage enabled.
+
+The example defaults to GAIA processing. The worker extracts frames and audio
+excerpts for the model. To also offer OpenAI hosting, change
+`ai.llm.providers.openai.videoUnderstanding.allowedExecutionModes` to
+`[client, server]` in [config.yaml](../config.yaml). Hosted processing sends
+a temporary copy to OpenAI and requests expiry after one hour by default.
+The hosted limit is 500,000,000 bytes, even for a selected time range.
+
+Under `objectStorage`, the example allows resumable uploads of MP4s up to
+1 GiB and audio up to 256 MiB or two hours, whichever comes first. Microphone
+recordings default to two minutes. Generated videos have a separate 128 MiB
+limit. Adjust the corresponding `BLOB_STORAGE_*` values in your environment.
+For multiple API instances, set `BLOB_STORAGE_UPLOAD_STAGING_DIRECTORY` to a
+private shared directory accessible to every instance.
+
+See [video processing and retention](https://github.com/gaia-framework/gaia-framework/blob/v1.9.0/docs/docs/core-concepts/llms.md#video-processing-and-retention)
+for processing options, tool behavior and retention settings.
+
 ## Run the root development Compose stack
 
 Install Docker with Compose 2.24 or later and Node 24. In a fresh checkout, initialize the backend environment:
