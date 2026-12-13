@@ -1,4 +1,4 @@
-name: CI/CD
+name: CI
 
 on:
   push:
@@ -64,55 +64,34 @@ jobs:
         timeout-minutes: 8
         run: node --test test/integration/PublishedBackend.integration.test.ts
 
-  test-image-permissions:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-24.04
+  build-image:
+    if: >-
+      github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
+      github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    env:
+      IMAGE: gaia-example:ci
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Check startup metadata as the image user from a restricted checkout
+      - name: Build from a restricted checkout
         run: |
           context="$(mktemp -d)"
           (umask 077 && git checkout-index --all --prefix="$context/")
           test "$(stat -c %a "$context/package.json")" = 600
-          docker build -t gaia-example:permissions "$context"
-          docker run --rm --network none -i gaia-example:permissions node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import { readFileSync, statSync } from 'node:fs';
-          import { openApiMetadata } from './build/openapi/metadata.js';
-          assert.equal(process.getuid(), 10001);
-          for (const file of ['package.json', 'LICENSE', 'config.yaml', 'config.production.yaml']) {
-            assert.equal(statSync(file).mode & 0o777, 0o444, file);
-          }
-          assert.equal(openApiMetadata.info.version, JSON.parse(readFileSync('package.json', 'utf8')).version);
-          NODE
+          docker build --platform "linux/$ARCH" -t "$IMAGE" "$context"
+          test "$(docker image inspect "$IMAGE" --format '{{.Os}}/{{.Architecture}}')" = "linux/$ARCH"
 
-  build-image:
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
-    runs-on: ubuntu-24.04
-    needs: build
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Authenticate for ACR publication
-        if: vars.PUBLISH_TO_AZURE_ACR == 'true'
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ secrets.ACR_LOGIN_SERVER }}
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
-
-      - name: Build/Push Backend Docker image (Prod)
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile
-          push: ${{ vars.PUBLISH_TO_AZURE_ACR == 'true' }}
-          tags: ${{ vars.PUBLISH_TO_AZURE_ACR == 'true' && secrets.ACR_LOGIN_SERVER || 'localhost' }}/gaia:latest
-          secrets: |
-            npm_token=${{ secrets.NPM_TOKEN }}
+      - name: Check permissions and start the packaged backend offline
+        run: |
+          docker run --rm --network none -i \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/infra/compose/self-hosted,target=/setup,readonly" \
+            "$IMAGE" node --input-type=module < test/acceptance/container.mjs

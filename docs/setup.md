@@ -106,7 +106,7 @@ node infra/compose/self-hosted/init.ts dev@example.test .data/compose-dev
 
 In `.data/compose-dev/backend.env`, choose one of the model configurations above. Keep its generated filesystem path `/app/data/blobs`. Compose loads the checked-in defaults, then the generated environment, then any root `.env`. A root `.env` from native development can override storage or database paths, so use a separate checkout or adjust those overrides for the container.
 
-Start the backend and database with the published packages.
+Compose builds the backend from this checkout for the Docker host’s architecture (Linux AMD64 or ARM64) using the published npm packages. On Apple silicon the first build also builds the [Framework base for ARM64](self-hosted.md#build-the-backend-image-for-your-own-platform).
 
 ```sh
 docker compose up --build -d backend
@@ -119,7 +119,7 @@ docker compose -f docker-compose.yml -f infra/compose/self-hosted/compose.local-
 docker compose up --no-build -d backend
 ```
 
-Check [API readiness](http://localhost:3001/health/ready). For the UIs, set `GAIA_FRONTEND_IMAGE` and `GAIA_ADMIN_FRONTEND_IMAGE` to compatible images you can load or pull, then run `docker compose up -d frontend dashboard`. Open [chat](http://localhost:3002) or the [admin dashboard](http://localhost:3000).
+Check [API readiness](http://localhost:3001/health/ready). For the UIs, set `GAIA_FRONTEND_IMAGE` and `GAIA_ADMIN_FRONTEND_IMAGE` to images that support your host architecture, then run `docker compose up -d frontend dashboard`. Open [chat](http://localhost:3002) or the [admin dashboard](http://localhost:3000).
 
 PostgreSQL, Redis, Neo4j and Mailpit publish their development ports on `127.0.0.1`. Containers on the Compose network use the service names, such as `redis:6379`. Physical devices connect to the backend or MQTT broker and can leave these bindings at their defaults.
 

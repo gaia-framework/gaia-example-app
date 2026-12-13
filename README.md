@@ -12,6 +12,8 @@ A runnable TypeScript backend built with GAIA Framework. Use it to add a tool, m
 
 For a fresh checkout, follow the [dependency installation steps](docs/setup.md#install-dependencies).
 
+The Example App ships as source through GitHub Releases. [Build your own backend image](docs/self-hosted.md#build-the-backend-image-for-your-own-platform) for Linux AMD64 or ARM64, including Apple silicon. CI tests both architectures without publishing an image. You can also [publish a customized build to your own registry](docs/self-hosted.md#publish-your-customized-app).
+
 With a development backend running, open [the example route](http://localhost:3001/api/v1/custom-router/bar). It returns `{"message":"Bar endpoint"}`. To try the same backend from chat, connect a GAIA frontend, choose the example provider and follow the [approval demo](docs/extending-the-app.md#try-the-approval-demo).
 
 ## Build with a coding agent
