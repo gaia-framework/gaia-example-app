@@ -19,7 +19,7 @@ The [single-host Compose stack](../infra/compose/self-hosted/compose.yaml) serve
    DEFAULT_MODEL=example-provider/approval-demo
    ```
 
-4. Confirm the build has access to the [pinned npm dependencies](setup.md#install-dependencies) or [local package archives](#building-with-local-package-archives), then start the stack:
+4. If you use a restrictive umask such as `077`, [check the two files mounted from the checkout](#restrictive-checkouts) before starting PostgreSQL and Nginx. Confirm the build has access to the [pinned npm dependencies](setup.md#install-dependencies) or [local package archives](#building-with-local-package-archives), then start the stack:
 
    ```sh
    node scripts/self-host.ts up
@@ -29,6 +29,16 @@ The [single-host Compose stack](../infra/compose/self-hosted/compose.yaml) serve
 5. Open [GAIA chat](http://localhost:3000) and sign in with the email and generated password from `backend.env`. After the first successful sign-in, remove both `INITIAL_OWNER_*` lines there and run `up` again.
 
 The frontend port binds to loopback. To use a different local port, set `GAIA_WEB_PORT`, `GAIA_WEB_ORIGIN`, and `GAIA_API_ORIGIN` together in the private `.env`. For public HTTPS hosting, see the [Framework self-hosting guide](https://github.com/gaia-framework/gaia-framework/blob/HEAD/docs/docs/deployment/self-hosted.md).
+
+### Restrictive checkouts
+
+Compose mounts two public files directly from the checkout. On hosts that preserve Linux file ownership, a checkout made with `umask 077` can prevent PostgreSQL or Nginx from reading them. Before first startup, run the following command from the repository root. Repeat it when Git replaces either file.
+
+```sh
+chmod a+r infra/compose/self-hosted/initialize-db.sql infra/compose/self-hosted/backend-upstream.conf
+```
+
+Keep the installation directory, credentials and keys private. The initializer sets the read permissions of the new empty backend overlay separately and leaves existing operator settings alone.
 
 ## Building with local package archives
 

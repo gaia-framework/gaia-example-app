@@ -32,12 +32,12 @@ RUN groupadd --gid 10001 gaia && useradd --uid 10001 --gid 10001 --create-home g
     && chown gaia:gaia /app/data /app/logs /app/tmp /var/lib/gaia-voice
 ENV PATH="/app/node_modules/.bin:${PATH}"
 COPY --from=prod-deps /app/node_modules ./node_modules
-RUN gaia-backend --help
 COPY --from=builder /app/build ./build
-COPY package.json LICENSE ./
-COPY --chmod=444 config.yaml config.production.yaml ./
+# The runtime user must be able to read public files even from a 077 checkout.
+COPY --chmod=0444 package.json LICENSE config.yaml config.production.yaml ./
 EXPOSE 3001
 
 USER 10001:10001
 ENV HOME=/home/gaia
+RUN node build/openapi/metadata.js && gaia-backend --help
 CMD ["node", "--expose-gc", "--import", "./build/telemetry/instrumentation.js", "build/index.js"]

@@ -43,6 +43,22 @@ test('fresh self-hosting settings render the app, frontend, database and Redis',
   for (const name of ['db', 'redis', 'backend']) assert.equal(services[name].ports, undefined);
 });
 
+test('a restrictive umask keeps secrets private and the fresh empty overlay readable by the runtime', {
+  skip: process.platform === 'win32',
+}, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'gaia-init-modes-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const target = join(root, 'host');
+  execFileSync(process.execPath, [
+    '--import', 'data:text/javascript,process.umask(0o077)', script, 'owner@example.test', target,
+  ]);
+  const mode = async (file: string) => (await stat(join(target, file))).mode & 0o777;
+  assert.equal(await mode('.'), 0o700);
+  assert.equal(await mode('.env'), 0o600);
+  assert.equal(await mode('backend.env'), 0o600);
+  assert.equal(await mode('config.production.local.yaml'), 0o644);
+});
+
 test('an interruption before publication leaves no partial installation', async t => {
   const root = await mkdtemp(join(tmpdir(), 'gaia-init-interrupt-'));
   t.after(() => rm(root, { recursive: true, force: true }));
