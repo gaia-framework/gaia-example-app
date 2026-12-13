@@ -61,15 +61,32 @@ For an interrupted **first** initialization with only `backend.env` and no initi
 
 ## Build the backend image for your own platform
 
-The [Dockerfile](../Dockerfile) builds and runs the backend on `ghcr.io/gaia-framework/base:1.0.0`. The Framework base supplies Node, Chromium, Deno, FFmpeg and yt-dlp. Native dependencies compile against the same Node and Debian versions used at runtime. The backend runs as UID/GID 10001 on port 3001.
+Build from the repository root with Docker BuildKit. Docker selects the native Linux architecture by default. The same command works on AMD64 hosts and on ARM64 hosts such as Apple silicon Macs running Docker Desktop.
 
 ```sh
 docker build -t gaia-example-backend:local .
+docker image inspect gaia-example-backend:local --format '{{.Os}}/{{.Architecture}}'
 ```
 
-For the Docker Hub mirror, add `--build-arg BASE_IMAGE=docker.io/gaiaframework/base:1.9.0@sha256:7add340952e5b159315526e74a4df42c5f7960f5256711dcfad9b9d3e2361c5c`. The launcher accepts the same reference in `GAIA_BASE_IMAGE`. Both accept a digest for a reproducible build. When using local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
+The [Dockerfile](../Dockerfile) uses Framework 1.9.0. On AMD64 it pulls the base image by digest. On ARM64 it builds the base locally from the [same release’s recipe](https://github.com/gaia-framework/gaia-framework/blob/2ced70243d724969b40666a38813cd4be49566e4/docker/Dockerfile.base), since the published 1.9.0 base only contains AMD64. The first ARM64 build can take longer. Both paths supply Node, Chromium, Deno, FFmpeg and yt-dlp. Native dependencies compile for the target architecture on Debian Bookworm. The backend runs as UID/GID 10001 on port 3001.
+
+To target another architecture, add `--platform linux/arm64` or `--platform linux/amd64` to `docker build`. Cross-builds need a builder with emulation or native workers for the requested platform. Check the frontend image separately with `docker buildx imagetools inspect <frontend-image>`. For an ARM64 stack, use an ARM64-compatible frontend or build it from the Framework checkout.
+
+You can override the base with `--build-arg BASE_IMAGE=<reference>` or set `GAIA_BASE_IMAGE` for the self-hosting launcher. Use a compatible base that supports every target you build. The Docker Hub mirror `docker.io/gaiaframework/base:1.9.0@sha256:7add340952e5b159315526e74a4df42c5f7960f5256711dcfad9b9d3e2361c5c` is AMD64 only. Leave the override unset to use the automatic selection. For local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
 
 Supply the backend environment and database connection, mount deployment-specific YAML at `/app/config.production.local.yaml`, and provide writable persistent storage at `/app/data` for local files. Check `/health/ready` after startup. The default `/api/v1/custom-router/bar` route returns `{"message":"Bar endpoint"}` and verifies that this app’s router is loaded.
+
+## Publish your customized app
+
+This repository builds and tests images without signing in to a registry or pushing tags. GitHub Releases provide the source code. To distribute your own app, sign in to your registry and choose an image name and version you control. Use a Buildx builder that supports both platforms, such as a Docker Desktop builder with emulation enabled.
+
+```sh
+IMAGE=registry.example.com/team/my-gaia-app:1.0.0
+docker buildx build --platform linux/amd64,linux/arm64 --tag "$IMAGE" --push .
+docker buildx imagetools inspect "$IMAGE"
+```
+
+Confirm both Linux platforms are present. Pin the resulting index digest in deployments so each host can pull the matching image. Keep credentials, signing keys and private settings outside the image and supply them at runtime.
 
 ## Kubernetes
 
