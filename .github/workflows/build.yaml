@@ -64,6 +64,29 @@ jobs:
         timeout-minutes: 8
         run: node --test test/integration/PublishedBackend.integration.test.ts
 
+  test-image-permissions:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check startup metadata as the image user from a restricted checkout
+        run: |
+          context="$(mktemp -d)"
+          (umask 077 && git checkout-index --all --prefix="$context/")
+          test "$(stat -c %a "$context/package.json")" = 600
+          docker build -t gaia-example:permissions "$context"
+          docker run --rm --network none -i gaia-example:permissions node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync, statSync } from 'node:fs';
+          import { openApiMetadata } from './build/openapi/metadata.js';
+          assert.equal(process.getuid(), 10001);
+          for (const file of ['package.json', 'LICENSE', 'config.yaml', 'config.production.yaml']) {
+            assert.equal(statSync(file).mode & 0o777, 0o444, file);
+          }
+          assert.equal(openApiMetadata.info.version, JSON.parse(readFileSync('package.json', 'utf8')).version);
+          NODE
+
   build-image:
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
     runs-on: ubuntu-24.04
