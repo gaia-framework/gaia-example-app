@@ -92,8 +92,19 @@ limit. Adjust the corresponding `BLOB_STORAGE_*` values in your environment.
 For multiple API instances, set `BLOB_STORAGE_UPLOAD_STAGING_DIRECTORY` to a
 private shared directory accessible to every instance.
 
-See [video processing and retention](https://github.com/gaia-framework/gaia-framework/blob/v1.9.0/docs/docs/core-concepts/llms.md#video-processing-and-retention)
+See [video processing and retention](https://github.com/gaia-framework/gaia-framework/blob/v1.10.0/docs/docs/core-concepts/llms.md#video-processing-and-retention)
 for processing options, tool behavior and retention settings.
+
+## Voice and companion settings
+
+In [config.yaml](../config.yaml), `VOICE_MEDIA_COMPANION_MODEL` selects the
+model for optional AI companion reactions. It defaults to `openai/gpt-6-luna`.
+Selecting a reaction model does not enable the companion in a client or
+change the voice model.
+
+Supported WebSocket clients renew credentials during a call by default.
+Set `AUTH_WEBSOCKET_RENEWAL_ENABLED=false` only if you need to roll back
+renewal.
 
 ## Run the root development Compose stack
 
@@ -106,7 +117,7 @@ node infra/compose/self-hosted/init.ts dev@example.test .data/compose-dev
 
 In `.data/compose-dev/backend.env`, choose one of the model configurations above. Keep its generated filesystem path `/app/data/blobs`. Compose loads the checked-in defaults, then the generated environment, then any root `.env`. A root `.env` from native development can override storage or database paths, so use a separate checkout or adjust those overrides for the container.
 
-Compose builds the backend from this checkout for the Docker host’s architecture (Linux AMD64 or ARM64) using the published npm packages. On Apple silicon the first build also builds the [Framework base for ARM64](self-hosted.md#build-the-backend-image-for-your-own-platform).
+Compose builds the backend from this checkout using published npm packages and the [Framework 1.10.0 base image](self-hosted.md#build-the-backend-image-for-your-own-platform) for Linux AMD64 or ARM64, including Apple silicon.
 
 ```sh
 docker compose up --build -d backend

@@ -1758,9 +1758,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gaia-framework/backend-core@npm:7.8.0":
-  version: 7.8.0
-  resolution: "@gaia-framework/backend-core@npm:7.8.0"
+"@gaia-framework/backend-core@npm:7.9.0":
+  version: 7.9.0
+  resolution: "@gaia-framework/backend-core@npm:7.9.0"
   dependencies:
     "@anthropic-ai/foundry-sdk": "npm:^1.0.0"
     "@anthropic-ai/sdk": "npm:^1.1.0"
@@ -1786,7 +1786,7 @@ __metadata:
     "@gaia-framework/config": "npm:0.3.1"
     "@gaia-framework/connected-device-protocol": "npm:^1.1.3"
     "@gaia-framework/mcp-runtime": "npm:^0.2.0"
-    "@gaia-framework/voice-media-runtime": "npm:^0.1.1"
+    "@gaia-framework/voice-media-runtime": "npm:^0.1.2"
     "@gaia-framework/workspace-machine-protocol": "npm:^0.2.0"
     "@google-ai/generativelanguage": "npm:4.1.1"
     "@google/genai": "npm:2.32.0"
@@ -1922,7 +1922,7 @@ __metadata:
     gaia-backend: bin/gaia-backend.js
     gaia-recovery: build/src/modules/workspaces/infrastructure/recovery/operator/RunRecoveryDeployment.js
     gaia-workflow-canary: bin/gaia-workflow-canary.mjs
-  checksum: 10c0/35c96ae7cdcd857978e6322f5dd2ff21c2eee6ed260422b00604c69875503c7fe11c29671df7b868a1851117c4d31d1b0816b186b43b3c176c57852f5b18b631
+  checksum: 10c0/03e74ebe377ea09da2b05d0ee503ce1cc2a238eab9b59597a4fa5d1591869cf2f450ac39266c9b946bfd17d12b86c48acba9068e12eb3ca6d9d9379dacd70a98
   languageName: node
   linkType: hard
 
@@ -2009,13 +2009,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gaia-framework/voice-media-runtime@npm:^0.1.1":
-  version: 0.1.1
-  resolution: "@gaia-framework/voice-media-runtime@npm:0.1.1"
+"@gaia-framework/voice-media-runtime@npm:^0.1.2":
+  version: 0.1.2
+  resolution: "@gaia-framework/voice-media-runtime@npm:0.1.2"
   dependencies:
     "@livekit/rtc-node": "npm:1.1.0"
     "@roamhq/wrtc": "npm:0.10.0"
-  checksum: 10c0/1d2c0416d130954c11ae9d9d500151be71437a79b26e2dfa44d38ab361f75068c6f741533c1f623717e8a95dc5e40806f3a34a91825fd0efea007ec30b8dfd6c
+  checksum: 10c0/5e354020918104e956381bb203551dc4bcbfdee75dd882960f6edc911206100b3e6552ec6452f6f70c8f91d41764e95e713816a6fc12fb964fbe3cddf71e87a9
   languageName: node
   linkType: hard
 
@@ -10513,7 +10513,7 @@ __metadata:
   dependencies:
     "@gaia-framework/action-executor-core": "npm:1.2.2"
     "@gaia-framework/arduino-serial-runtime": "npm:1.0.0"
-    "@gaia-framework/backend-core": "npm:7.8.0"
+    "@gaia-framework/backend-core": "npm:7.9.0"
     "@gaia-framework/connected-device-protocol": "npm:1.1.3"
     "@gaia-framework/device-runtime-cli": "npm:1.2.2"
     "@gaia-framework/device-runtime-core": "npm:1.3.3"

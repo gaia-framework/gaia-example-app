@@ -41,7 +41,12 @@ initialOwnerPassword: ${INITIAL_OWNER_PASSWORD:-""}
 gaiaFrameworkServiceApiKey: ${GAIA_FRAMEWORK_SERVICE_API_KEY:-""}
 gaiaFrameworkMetricsApiKey: ${GAIA_FRAMEWORK_METRICS_API_KEY:-""}
 
+voiceMedia:
+  companionModel: ${VOICE_MEDIA_COMPANION_MODEL:-openai/gpt-6-luna}
+
 auth:
+  websocketRenewal:
+    enabled: ${AUTH_WEBSOCKET_RENEWAL_ENABLED:-true}
   jwtIssuer: ${JWT_ISSUER:-""}
   accessTokens:
     activeKid: ${AUTH_ACCESS_TOKEN_ACTIVE_KID:-""}

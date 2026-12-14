@@ -68,11 +68,11 @@ docker build -t gaia-example-backend:local .
 docker image inspect gaia-example-backend:local --format '{{.Os}}/{{.Architecture}}'
 ```
 
-The [Dockerfile](../Dockerfile) uses Framework 1.9.0. On AMD64 it pulls the base image by digest. On ARM64 it builds the base locally from the [same release’s recipe](https://github.com/gaia-framework/gaia-framework/blob/2ced70243d724969b40666a38813cd4be49566e4/docker/Dockerfile.base), since the published 1.9.0 base only contains AMD64. The first ARM64 build can take longer. Both paths supply Node, Chromium, Deno, FFmpeg and yt-dlp. Native dependencies compile for the target architecture on Debian Bookworm. The backend runs as UID/GID 10001 on port 3001.
+The [Dockerfile](../Dockerfile) pins the Framework 1.10.0 base image by its multi-platform index digest. Docker selects the Linux AMD64 or ARM64 image for the build target. Both include Node, Chromium, Deno, FFmpeg and yt-dlp. Native dependencies compile for the target architecture on Debian Bookworm. The backend runs as UID/GID 10001 on port 3001.
 
 To target another architecture, add `--platform linux/arm64` or `--platform linux/amd64` to `docker build`. Cross-builds need a builder with emulation or native workers for the requested platform. Check the frontend image separately with `docker buildx imagetools inspect <frontend-image>`. For an ARM64 stack, use an ARM64-compatible frontend or build it from the Framework checkout.
 
-You can override the base with `--build-arg BASE_IMAGE=<reference>` or set `GAIA_BASE_IMAGE` for the self-hosting launcher. Use a compatible base that supports every target you build. The Docker Hub mirror `docker.io/gaiaframework/base:1.9.0@sha256:7add340952e5b159315526e74a4df42c5f7960f5256711dcfad9b9d3e2361c5c` is AMD64 only. Leave the override unset to use the automatic selection. For local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
+You can override the base with `--build-arg BASE_IMAGE=<reference>` or set `GAIA_BASE_IMAGE` for the self-hosting launcher. Use a compatible base that supports every target you build. The Docker Hub mirror is `docker.io/gaiaframework/base:1.10.0`. For local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
 
 Supply the backend environment and database connection, mount deployment-specific YAML at `/app/config.production.local.yaml`, and provide writable persistent storage at `/app/data` for local files. Check `/health/ready` after startup. The default `/api/v1/custom-router/bar` route returns `{"message":"Bar endpoint"}` and verifies that this app’s router is loaded.
 
