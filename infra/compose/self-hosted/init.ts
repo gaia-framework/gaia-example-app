@@ -1,5 +1,5 @@
 import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
-import { link, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { chmod, link, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { parseEnv } from 'node:util';
@@ -128,12 +128,15 @@ try {
     const entries = Object.entries(backend).map(([name, value]) => `${name}='${value}'`);
     await writeFile(join(staging, 'backend.env'), entries.join('\n') + '\n', privateFile);
   }
-  // The container runs as a non-root user. Keep secrets in backend.env, outside the mount.
-  await writeFile(join(staging, 'config.production.local.yaml'), '{}\n', { flag: 'wx', mode: 0o644 });
+  // A restrictive umask can strip read access for the container's UID.
+  // Only the newly generated, empty overlay is shared with that user.
+  const configOverride = join(staging, 'config.production.local.yaml');
+  await writeFile(configOverride, '{}\n', privateFile);
+  await chmod(configOverride, 0o644);
 
   if (resume) {
     // Legacy installers could stop after saving backend.env. Publish only missing files.
-    await link(join(staging, 'config.production.local.yaml'), join(target, 'config.production.local.yaml')).catch(error => {
+    await link(configOverride, join(target, 'config.production.local.yaml')).catch(error => {
       if (error.code !== 'EEXIST') throw error;
     });
     await link(join(staging, '.env'), join(target, '.env'));

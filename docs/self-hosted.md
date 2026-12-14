@@ -19,7 +19,7 @@ The [single-host Compose stack](../infra/compose/self-hosted/compose.yaml) serve
    DEFAULT_MODEL=example-provider/approval-demo
    ```
 
-4. Confirm the build has access to the [pinned npm dependencies](setup.md#install-dependencies) or [local package archives](#building-with-local-package-archives), then start the stack:
+4. If you use a restrictive umask such as `077`, [check the two files mounted from the checkout](#restrictive-checkouts) before starting PostgreSQL and Nginx. Confirm the build has access to the [pinned npm dependencies](setup.md#install-dependencies) or [local package archives](#building-with-local-package-archives), then start the stack:
 
    ```sh
    node scripts/self-host.ts up
@@ -29,6 +29,16 @@ The [single-host Compose stack](../infra/compose/self-hosted/compose.yaml) serve
 5. Open [GAIA chat](http://localhost:3000) and sign in with the email and generated password from `backend.env`. After the first successful sign-in, remove both `INITIAL_OWNER_*` lines there and run `up` again.
 
 The frontend port binds to loopback. To use a different local port, set `GAIA_WEB_PORT`, `GAIA_WEB_ORIGIN`, and `GAIA_API_ORIGIN` together in the private `.env`. For public HTTPS hosting, see the [Framework self-hosting guide](https://github.com/gaia-framework/gaia-framework/blob/HEAD/docs/docs/deployment/self-hosted.md).
+
+### Restrictive checkouts
+
+Compose mounts two public files directly from the checkout. On hosts that preserve Linux file ownership, a checkout made with `umask 077` can prevent PostgreSQL or Nginx from reading them. Before first startup, run the following command from the repository root. Repeat it when Git replaces either file.
+
+```sh
+chmod a+r infra/compose/self-hosted/initialize-db.sql infra/compose/self-hosted/backend-upstream.conf
+```
+
+Keep the installation directory, credentials and keys private. The initializer sets the read permissions of the new empty backend overlay separately and leaves existing operator settings alone.
 
 ## Building with local package archives
 
@@ -51,15 +61,32 @@ For an interrupted **first** initialization with only `backend.env` and no initi
 
 ## Build the backend image for your own platform
 
-The [Dockerfile](../Dockerfile) builds and runs the backend on `ghcr.io/gaia-framework/base:1.0.0`. The Framework base supplies Node, Chromium, Deno, FFmpeg and yt-dlp. Native dependencies compile against the same Node and Debian versions used at runtime. The backend runs as UID/GID 10001 on port 3001.
+Build from the repository root with Docker BuildKit. Docker selects the native Linux architecture by default. The same command works on AMD64 hosts and on ARM64 hosts such as Apple silicon Macs running Docker Desktop.
 
 ```sh
 docker build -t gaia-example-backend:local .
+docker image inspect gaia-example-backend:local --format '{{.Os}}/{{.Architecture}}'
 ```
 
-For the Docker Hub mirror, add `--build-arg BASE_IMAGE=docker.io/gaiaframework/base:1.9.0@sha256:7add340952e5b159315526e74a4df42c5f7960f5256711dcfad9b9d3e2361c5c`. The launcher accepts the same reference in `GAIA_BASE_IMAGE`. Both accept a digest for a reproducible build. When using local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
+The [Dockerfile](../Dockerfile) pins the Framework 1.10.0 base image by its multi-platform index digest. Docker selects the Linux AMD64 or ARM64 image for the build target. Both include Node, Chromium, Deno, FFmpeg and yt-dlp. Native dependencies compile for the target architecture on Debian Bookworm. The backend runs as UID/GID 10001 on port 3001.
+
+To target another architecture, add `--platform linux/arm64` or `--platform linux/amd64` to `docker build`. Cross-builds need a builder with emulation or native workers for the requested platform. Check the frontend image separately with `docker buildx imagetools inspect <frontend-image>`. For an ARM64 stack, use an ARM64-compatible frontend or build it from the Framework checkout.
+
+You can override the base with `--build-arg BASE_IMAGE=<reference>` or set `GAIA_BASE_IMAGE` for the self-hosting launcher. Use a compatible base that supports every target you build. The Docker Hub mirror is `docker.io/gaiaframework/base:1.10.0`. For local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
 
 Supply the backend environment and database connection, mount deployment-specific YAML at `/app/config.production.local.yaml`, and provide writable persistent storage at `/app/data` for local files. Check `/health/ready` after startup. The default `/api/v1/custom-router/bar` route returns `{"message":"Bar endpoint"}` and verifies that this app’s router is loaded.
+
+## Publish your customized app
+
+This repository builds and tests images without signing in to a registry or pushing tags. GitHub Releases provide the source code. To distribute your own app, sign in to your registry and choose an image name and version you control. Use a Buildx builder that supports both platforms, such as a Docker Desktop builder with emulation enabled.
+
+```sh
+IMAGE=registry.example.com/team/my-gaia-app:1.0.0
+docker buildx build --platform linux/amd64,linux/arm64 --tag "$IMAGE" --push .
+docker buildx imagetools inspect "$IMAGE"
+```
+
+Confirm both Linux platforms are present. Pin the resulting index digest in deployments so each host can pull the matching image. Keep credentials, signing keys and private settings outside the image and supply them at runtime.
 
 ## Kubernetes
 
