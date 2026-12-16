@@ -38,7 +38,7 @@
     "smoke:device:arduino": "yarn build && node build/smoke/arduinoDeviceRuntimeSmoke.js",
     "smoke:device:pi": "yarn build && node build/smoke/piDeviceRuntimeSmoke.js",
     "smoke:pi-gpio-helper": "yarn build && node build/smoke/gpiodHelperDriverSmoke.js",
-    "test": "yarn build && node --test build/backendOptions.test.js build/proxyStartup.test.js build/llms/example/ExampleLLMProvider.test.js build/tools/tools.test.js build/device-runtimes/linux/linuxServiceScript.test.js build/device-runtimes/runtimeAssets.test.js build/device-runtimes/runtimeRegistry.test.js build/backendLifecycle.test.js build/routers/openapi/CustomContracts.test.js",
+    "test": "yarn build && node --test build/acceptance/acceptanceUrls.test.js build/backendOptions.test.js build/proxyStartup.test.js build/llms/example/ExampleLLMProvider.test.js build/tools/tools.test.js build/device-runtimes/linux/linuxServiceScript.test.js build/device-runtimes/runtimeAssets.test.js build/device-runtimes/runtimeRegistry.test.js build/backendLifecycle.test.js build/routers/openapi/CustomContracts.test.js",
     "start:inline-voice": "node --expose-gc --import ./build/telemetry/instrumentation.js build/index.js",
     "start:proxy:inline-voice": "dotenv --no-expand -e .env -- cross-env HOST=127.0.0.1 node --expose-gc --import ./build/telemetry/instrumentation.js build/index.js",
     "worker:voice-media": "node --expose-gc build/workers/voice-media.js",

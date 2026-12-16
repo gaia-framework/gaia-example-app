@@ -24,7 +24,8 @@ function useLocalPackages(files: string[]): void {
     }
     const path = './.gaia-packages/' + file;
     const name = '@gaia-framework/' + file.slice(0, -4);
-    const metadata: Manifest = JSON.parse(execFileSync('tar', ['-xOf', path, 'package/package.json'], { encoding: 'utf8' }));
+    // The Debian builder provides tar here, independently of the caller's PATH.
+    const metadata: Manifest = JSON.parse(execFileSync('/bin/tar', ['-xOf', path, 'package/package.json'], { encoding: 'utf8' }));
     if (metadata.name !== name) throw new Error('Package name does not match ' + file);
 
     archives[name] = 'file:' + path;
