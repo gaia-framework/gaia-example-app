@@ -98,6 +98,15 @@ test("continuation codec clones valid state and rejects malformed or extended en
   assert.notEqual(encoded[0], continuation);
   assert.notEqual((encoded[0] as { preToolDisplay: unknown }).preToolDisplay, continuation.preToolDisplay);
   assert.deepEqual(exampleProviderContinuationCodec.decode(encoded), continuation);
+  const { turnId, preToolDisplay } = continuation;
+  assert.deepEqual(exampleProviderContinuationCodec.decode([{
+    preToolDisplay: { text: preToolDisplay.text, contentItemId: preToolDisplay.contentItemId },
+    turnId,
+  }]), continuation);
+  assert.throws(() => exampleProviderContinuationCodec.decode([{
+    turnId,
+    preToolDisplay: { ...preToolDisplay, extra: true },
+  }]), /continuation is invalid/);
 
   assert.throws(() => exampleProviderContinuationCodec.decode([]), /continuation is invalid/);
   assert.throws(() => exampleProviderContinuationCodec.decode([{

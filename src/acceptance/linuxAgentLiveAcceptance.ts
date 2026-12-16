@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runPathId, stripTrailingSlash } from "./acceptanceUrls.js";
 
 const model = "example-provider/approval-demo";
 const origin = process.env.GAIA_ACCEPTANCE_ORIGIN ?? "http://127.0.0.1:3100";
@@ -245,7 +246,7 @@ async function runApprovalScenario(input: ApprovalScenarioInput): Promise<Scenar
   }
 
   await session.request(
-    `/runs/${runId}/approvals/${waiting.pendingApproval.approvalRequestId}/${input.decision}`,
+    `/runs/${runId}/approvals/${runPathId(waiting.pendingApproval.approvalRequestId)}/${input.decision}`,
     { method: "POST" },
   );
   const terminal = await waitForTerminal(runId);
@@ -289,7 +290,7 @@ async function createRun(name: string, prompt: string, tools: string[]): Promise
       providerStreamingEnabled: false,
     }),
   });
-  return run.runId;
+  return runPathId(run.runId);
 }
 
 async function waitForApproval(
@@ -481,10 +482,6 @@ function requireEnvironment(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) throw new Error(`${name} is required.`);
   return value;
-}
-
-function stripTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, "");
 }
 
 function delay(milliseconds: number): Promise<void> {

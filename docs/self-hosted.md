@@ -72,7 +72,7 @@ The [Dockerfile](../Dockerfile) pins the Framework 1.11.0 base image by its mult
 
 To target another architecture, add `--platform linux/arm64` or `--platform linux/amd64` to `docker build`. Cross-builds need a builder with emulation or native workers for the requested platform. Check the frontend image separately with `docker buildx imagetools inspect <frontend-image>`. For an ARM64 stack, use an ARM64-compatible frontend or build it from the Framework checkout.
 
-You can override the base with `--build-arg BASE_IMAGE=<reference>` or set `GAIA_BASE_IMAGE` for the self-hosting launcher. Use a compatible base that supports every target you build. The Docker Hub mirror is `docker.io/gaiaframework/base:1.11.0`. For local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
+You can override the base with `--build-arg BASE_IMAGE=<reference>` or set `GAIA_BASE_IMAGE` for the self-hosting launcher. Use a compatible base that supports every target you build. Builds with local package archives require the Debian builder’s `/bin/tar`. The Docker Hub mirror is `docker.io/gaiaframework/base:1.11.0`. For local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
 
 Supply the backend environment and database connection, mount deployment-specific YAML at `/app/config.production.local.yaml`, and provide writable persistent storage at `/app/data` for local files. Check `/health/ready` after startup. The default `/api/v1/custom-router/bar` route returns `{"message":"Bar endpoint"}` and verifies that this app’s router is loaded.
 

@@ -10,6 +10,7 @@ import {
   prepareAcceptanceMqttEnrollment,
   type AcceptanceMqttProvider,
 } from "./mqttAcceptanceCredentials.js";
+import { stripTrailingSlash } from "./acceptanceUrls.js";
 
 const apiBase = stripTrailingSlash(
   process.env.GAIA_ACCEPTANCE_API_BASE ?? "http://127.0.0.1:3001/api/v1",
@@ -235,10 +236,6 @@ function requireEnvironment(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) throw new Error(`${name} is required.`);
   return value;
-}
-
-function stripTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, "");
 }
 
 function delay(milliseconds: number): Promise<void> {
