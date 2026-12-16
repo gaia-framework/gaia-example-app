@@ -12,6 +12,19 @@ const DEFAULT_IMAGE = "gaia-realtime-media-synthetic-publisher:local";
 const ACCEPTANCE_LABEL = "gaia.realtime-media.acceptance";
 const ACCEPTANCE_RECONNECT_DELAY_MS = 7_500;
 
+// Check before passing the bearer grant to Docker, including when using a custom publisher image.
+export function publisherTransportArgs(endpoint: string, allowHttp: string | undefined): string[] {
+  const url = URL.parse(endpoint);
+  if (!url?.hostname || url.username || url.password || !/^https?:\/\/[^/]/i.test(endpoint) || /[\r\n#\\]/.test(endpoint)) {
+    throw new Error("Invalid synthetic publisher endpoint");
+  }
+  if (url.protocol === "https:") return [];
+  if (url.protocol === "http:" && allowHttp === "true") {
+    return ["--env", "GAIA_ACCEPTANCE_ALLOW_INSECURE_HTTP=true"];
+  }
+  throw new Error("The synthetic publisher requires HTTPS. For isolated HTTP tests only, set GAIA_ACCEPTANCE_ALLOW_INSECURE_HTTP=true.");
+}
+
 export class DockerSyntheticWhipPublisher implements RealtimeMediaRuntimeSource {
   private readonly ownerId = randomUUID();
   private readonly activeContainers = new Set<string>();
@@ -21,6 +34,14 @@ export class DockerSyntheticWhipPublisher implements RealtimeMediaRuntimeSource 
   private activeContainerName?: string;
   private activeClient?: PublisherProcess;
   private started = false;
+  private transportError?: Error;
+
+  // The device runtime reports a generic publisher_start_failed to the server.
+  // Surface the local configuration error to the test without logging the grant.
+  checkTransport(): void {
+    if (this.transportError) throw this.transportError;
+  }
+
   readonly descriptor = {
     sourceId: "synthetic-camera",
     label: "Synthetic acceptance camera",
@@ -130,6 +151,13 @@ export class DockerSyntheticWhipPublisher implements RealtimeMediaRuntimeSource 
   }
 
   private async startContainer(request: RealtimeMediaPublisherRequest): Promise<{ containerName: string; closed: Promise<RealtimeMediaPublisherCloseResult>; child: PublisherProcess }> {
+    let transportArgs: string[];
+    try {
+      transportArgs = publisherTransportArgs(request.grant.endpoint, process.env.GAIA_ACCEPTANCE_ALLOW_INSECURE_HTTP);
+    } catch (error) {
+      if (error instanceof Error) this.transportError = error;
+      throw error;
+    }
     const containerName = `gaia-rm-${randomUUID().replaceAll("-", "").slice(0, 20)}`;
     const child = spawn("docker", [
       "run", "--rm", "-i", "--name", containerName,
@@ -138,6 +166,7 @@ export class DockerSyntheticWhipPublisher implements RealtimeMediaRuntimeSource 
       ...(process.env.GAIA_ACCEPTANCE_PUBLISHER_NETWORK?.trim()
         ? ["--network", process.env.GAIA_ACCEPTANCE_PUBLISHER_NETWORK.trim()]
         : []),
+      ...transportArgs,
       this.image,
     ], {
       stdio: ["pipe", "ignore", "pipe"],

@@ -8,8 +8,9 @@ import type { LocalAgentService } from "@gaia-framework/local-agent";
 import { startPiRuntime } from "@gaia-framework/raspberry-pi-runtime";
 import { VirtualPiCamera, VirtualPiHardware } from "@gaia-framework/raspberry-pi-runtime/testing";
 import { ApiSession, poll } from "./deviceAcceptanceApi.js";
+import { stripTrailingSlash } from "./acceptanceUrls.js";
 
-const apiBase = (process.env.GAIA_ACCEPTANCE_API_BASE ?? "http://localhost:3001/api/v1").replace(/\/+$/, "");
+const apiBase = stripTrailingSlash(process.env.GAIA_ACCEPTANCE_API_BASE ?? "http://localhost:3001/api/v1");
 const origin = process.env.GAIA_ACCEPTANCE_ORIGIN ?? "http://localhost:3000";
 const api = new ApiSession(apiBase, origin, process.env.GAIA_ACCEPTANCE_API_KEY);
 const temperature = "sensor.temperature.reading";

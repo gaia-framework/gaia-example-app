@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runPathId, stripTrailingSlash } from "./acceptanceUrls.js";
 
 const model = "example-provider/approval-demo";
 // Browser-cookie CSRF is bound to the configured frontend origin, even when the
@@ -82,7 +83,7 @@ async function runApprovalScenario(
   const waiting = await waitForRecovery(runId, value => Boolean(value.pendingApproval));
   assert.ok(waiting.pendingApproval, `${name} never reached approval.`);
   await session.request(
-    `/runs/${runId}/approvals/${waiting.pendingApproval.approvalRequestId}/${decision}`,
+    `/runs/${runId}/approvals/${runPathId(waiting.pendingApproval.approvalRequestId)}/${decision}`,
     { method: "POST" },
   );
   const terminal = await waitForRecovery(runId, value => value.status === "completed" || value.status === "failed");
@@ -117,7 +118,7 @@ async function createRun(name: string, operation: string, tools: string[]): Prom
       providerStreamingEnabled: false,
     }),
   });
-  return run.runId;
+  return runPathId(run.runId);
 }
 
 async function waitForRecovery(
@@ -234,10 +235,6 @@ function requireEnvironment(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) throw new Error(`${name} is required.`);
   return value;
-}
-
-function stripTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, "");
 }
 
 function delay(milliseconds: number): Promise<void> {

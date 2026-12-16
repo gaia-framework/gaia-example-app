@@ -134,6 +134,22 @@ test('custom paths through directory aliases retain the chosen path and respect 
   }
 });
 
+test('recovery refuses a directory alias at the host itself without touching the original', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'gaia-recovery-alias-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const original = join(root, 'original host');
+  const alias = join(root, 'alias');
+  execFileSync(process.execPath, [script, 'owner@example.test', original]);
+  const backend = join(original, 'backend.env');
+  const before = await readFile(backend, 'utf8');
+  await rm(join(original, '.env'));
+  await symlink(original, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  assert.throws(() => execFileSync(process.execPath, [script, '--resume', alias], { stdio: 'pipe' }),
+    /Host path already exists/);
+  assert.equal(await readFile(backend, 'utf8'), before);
+  await assert.rejects(stat(join(original, '.env')), { code: 'ENOENT' });
+});
+
 test('launcher and Compose honor private and shell project and image settings', async t => {
   const root = await mkdtemp(join(tmpdir(), 'example-precedence-'));
   t.after(() => rm(root, { recursive: true, force: true }));

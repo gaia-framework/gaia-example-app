@@ -9,6 +9,7 @@ import {
   prepareAcceptanceMqttEnrollment,
   type AcceptanceMqttProvider,
 } from "./mqttAcceptanceCredentials.js";
+import { stripTrailingSlash } from "./acceptanceUrls.js";
 
 const apiBase = stripTrailingSlash(
   process.env.GAIA_ACCEPTANCE_API_BASE ?? "http://127.0.0.1:3201/api/v1",
@@ -356,10 +357,6 @@ function boundedInteger(name: string, fallback: number, minimum: number, maximum
     throw new Error(`${name} must be an integer from ${minimum} to ${maximum}.`);
   }
   return value;
-}
-
-function stripTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, "");
 }
 
 function delay(milliseconds: number): Promise<void> {

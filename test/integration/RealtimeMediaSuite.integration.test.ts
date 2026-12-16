@@ -8,6 +8,31 @@ import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const suitePath = fileURLToPath(new URL("../../build-test/test/acceptance/realtime-media/RealtimeMedia.acceptance.js", import.meta.url));
+test("the synthetic WHIP publisher requires HTTPS unless explicitly configured for local HTTP", async () => {
+  const { publisherTransportArgs, DockerSyntheticWhipPublisher } = await import(
+    new URL("./support/DockerSyntheticWhipPublisher.js", pathToFileURL(suitePath)).href
+  );
+  const http = "http://localhost:8080/whip";
+  for (const flag of [undefined, "false", "1", "TRUE", "true "]) {
+    assert.throws(() => publisherTransportArgs(http, flag), /requires HTTPS/);
+  }
+  const publisher = new DockerSyntheticWhipPublisher();
+  const grant = { endpoint: "file:///secret", bearerToken: "never-send" };
+  await assert.rejects(publisher.start({ grant }, new AbortController().signal), /Invalid synthetic publisher endpoint/);
+  assert.throws(() => publisher.checkTransport(), /Invalid synthetic publisher endpoint/);
+  await publisher.cleanup();
+
+  assert.deepEqual(publisherTransportArgs(http, "true"), ["--env", "GAIA_ACCEPTANCE_ALLOW_INSECURE_HTTP=true"]);
+  for (const flag of [undefined, "true"]) {
+    assert.deepEqual(publisherTransportArgs("https://ingress.example.test/whip?room=1", flag), []);
+    for (const endpoint of ["invalid", "https:///whip", "file:///tmp/whip", "ftp://example.test", "https://user:secret@example.test",
+      "https://example.test/#secret", "https://example.test/\nsecret"]) {
+      assert.throws(() => publisherTransportArgs(endpoint, flag), (error: Error) =>
+        /publisher/.test(error.message) && !error.message.includes("secret"));
+    }
+  }
+});
+
 let directory: string;
 let hookPath: string;
 

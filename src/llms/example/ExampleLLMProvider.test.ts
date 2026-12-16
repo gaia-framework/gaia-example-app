@@ -62,7 +62,11 @@ function recordingSession(calls: string[]): ExecutionSession {
     toolRoundBudget: { consume: () => calls.push("consume") } as unknown as ExecutionSession["toolRoundBudget"],
     prepareExternalTurn: async (_binding, messages) => messages,
     getPreparedInput: () => [],
-    async prepareRequest(binding, input) {
+    async prepareRequest(binding, input, adapter) {
+      assert.ok(adapter);
+      assert.equal(await adapter.countTokens(input), Buffer.byteLength("approval demo"));
+      assert.ok(adapter.contextWindowTokens! > adapter.reservedOutputTokens);
+      await assert.rejects(adapter.compact(input, 1), /indivisible/);
       assert.deepEqual(binding, expectedBinding);
       assert.deepEqual(input, ["approval demo"]);
       calls.push("prepare");
@@ -98,6 +102,15 @@ test("continuation codec clones valid state and rejects malformed or extended en
   assert.notEqual(encoded[0], continuation);
   assert.notEqual((encoded[0] as { preToolDisplay: unknown }).preToolDisplay, continuation.preToolDisplay);
   assert.deepEqual(exampleProviderContinuationCodec.decode(encoded), continuation);
+  const { turnId, preToolDisplay } = continuation;
+  assert.deepEqual(exampleProviderContinuationCodec.decode([{
+    preToolDisplay: { text: preToolDisplay.text, contentItemId: preToolDisplay.contentItemId },
+    turnId,
+  }]), continuation);
+  assert.throws(() => exampleProviderContinuationCodec.decode([{
+    turnId,
+    preToolDisplay: { ...preToolDisplay, extra: true },
+  }]), /continuation is invalid/);
 
   assert.throws(() => exampleProviderContinuationCodec.decode([]), /continuation is invalid/);
   assert.throws(() => exampleProviderContinuationCodec.decode([{

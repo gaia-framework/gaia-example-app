@@ -42,11 +42,23 @@ static char *read_bounded_line(size_t limit) {
   return value;
 }
 
+static gboolean endpoint_allowed(const char *endpoint) {
+  GUri *uri = g_uri_parse(endpoint, G_URI_FLAGS_NONE, NULL);
+  if (uri == NULL) return FALSE;
+  const char *scheme = g_uri_get_scheme(uri);
+  const char *host = g_uri_get_host(uri);
+  gboolean allow_http = g_strcmp0(g_getenv("GAIA_ACCEPTANCE_ALLOW_INSECURE_HTTP"), "true") == 0;
+  gboolean allowed = host != NULL && *host != '\0' && g_uri_get_userinfo(uri) == NULL &&
+    g_uri_get_fragment(uri) == NULL &&
+    (g_strcmp0(scheme, "https") == 0 || (allow_http && g_strcmp0(scheme, "http") == 0));
+  g_uri_unref(uri);
+  return allowed;
+}
+
 int main(int argc, char **argv) {
   char *endpoint = read_bounded_line(ENDPOINT_LIMIT);
   char *token = read_bounded_line(TOKEN_LIMIT);
-  if (endpoint == NULL || token == NULL ||
-      (strncmp(endpoint, "http://", 7) != 0 && strncmp(endpoint, "https://", 8) != 0)) {
+  if (endpoint == NULL || token == NULL || !endpoint_allowed(endpoint)) {
     free(endpoint);
     wipe_secret(token);
     free(token);

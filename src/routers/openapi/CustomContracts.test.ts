@@ -105,7 +105,7 @@ test('consumer contracts cannot replace framework operations or reuse operation 
 
 test('offline imports do not read application configuration or open network connections', () => {
   const factory = new URL('../../openapi/createExampleAppOpenApiDocument.js', import.meta.url).href;
-  execFileSync(process.execPath, ['--input-type=module', '-e', `
+  const output = execFileSync(process.execPath, ['--input-type=module', '-e', `
     import net from 'node:net';
     import http from 'node:http';
     import https from 'node:https';
@@ -116,11 +116,12 @@ test('offline imports do not read application configuration or open network conn
     globalThis.fetch = forbid;
     const { createExampleAppOpenApiDocument } = await import(${JSON.stringify(factory)});
     const document = createExampleAppOpenApiDocument();
-    if (!document.paths['/api/v1/foo2']) throw new Error('Custom contract missing');
+    process.stdout.write(JSON.stringify(Boolean(document.paths['/api/v1/foo2'])));
   `], {
-    cwd: fileURLToPath(root), timeout: 30_000, windowsHide: true, stdio: 'pipe',
+    cwd: fileURLToPath(root), timeout: 30_000, windowsHide: true, stdio: 'pipe', encoding: 'utf8',
     env: { ...process.env, GAIA_FRAMEWORK_CONFIG_DIR: '/must-not-read', GAIA_CONFIG: '{invalid', NODE_ENV: 'production' },
   });
+  assert.equal(output, 'true', 'Custom contract missing');
 });
 
 test('generated YAML/JSON are equivalent and deterministic', () => {

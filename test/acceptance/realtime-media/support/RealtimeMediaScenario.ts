@@ -7,6 +7,7 @@ import { DockerSyntheticWhipPublisher } from "./DockerSyntheticWhipPublisher.js"
 import { startPiRuntime } from "@gaia-framework/raspberry-pi-runtime";
 import { VirtualPiCamera, VirtualPiHardware } from "@gaia-framework/raspberry-pi-runtime/testing";
 import { prepareAcceptanceMqttEnrollment, type AcceptanceMqttProvider } from "../../../../src/acceptance/mqttAcceptanceCredentials.js";
+import { stripTrailingSlash } from "../../../../src/acceptance/acceptanceUrls.js";
 
 const apiBase = stripTrailingSlash(process.env.GAIA_ACCEPTANCE_API_BASE ?? "http://127.0.0.1:3201/api/v1");
 const origin = process.env.GAIA_ACCEPTANCE_ORIGIN ?? "http://127.0.0.1:3200";
@@ -75,7 +76,10 @@ export async function runRealtimeMediaScenario(signal: AbortSignal, interruptPub
       }),
     });
     sessionId = session.id;
-    await poll(() => api.request<SessionView>(`/realtime-media/sessions/${session.id}`), value => value.state === "live", 60_000, "live publisher reconciliation");
+    await poll(() => {
+      publisher.checkTransport();
+      return api.request<SessionView>(`/realtime-media/sessions/${session.id}`);
+    }, value => value.state === "live", 60_000, "live publisher reconciliation");
     await pauseForAcceptancePhase("after_live", signal);
     if (process.env.GAIA_ACCEPTANCE_PAUSE_PHASE === "after_live") {
       if (process.env.GAIA_ACCEPTANCE_EXPECT_LEASE_EXPIRY === "true") {
@@ -445,10 +449,6 @@ function requireEnvironment(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) throw new Error(`${name} is required`);
   return value;
-}
-
-function stripTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, "");
 }
 
 function delay(milliseconds: number): Promise<void> {

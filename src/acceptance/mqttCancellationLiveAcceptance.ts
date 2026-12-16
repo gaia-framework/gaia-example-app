@@ -9,6 +9,7 @@ import {
   prepareAcceptanceMqttEnrollment,
   type AcceptanceMqttProvider,
 } from "./mqttAcceptanceCredentials.js";
+import { stripTrailingSlash } from "./acceptanceUrls.js";
 
 const apiBase = stripTrailingSlash(
   process.env.GAIA_ACCEPTANCE_API_BASE ?? "http://127.0.0.1:3001/api/v1",
@@ -203,7 +204,7 @@ async function waitForCommand(
 
 async function listConnectedDeviceMedia(api: CookieSession): Promise<string[]> {
   const media = await api.request<MediaListResponse>("/media?limit=100&origin=connected_device&sort=newest");
-  return media.items.map(item => item.id).sort();
+  return media.items.map(item => item.id).sort((left, right) => left.localeCompare(right, "en"));
 }
 
 async function assertArtifactSpoolEmpty(storageDirectory: string): Promise<void> {
@@ -317,10 +318,6 @@ function requireEnvironment(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) throw new Error(`${name} is required.`);
   return value;
-}
-
-function stripTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, "");
 }
 
 function delay(milliseconds: number): Promise<void> {

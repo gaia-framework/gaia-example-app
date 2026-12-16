@@ -356,6 +356,14 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
     const pending = [];
     for (const decision of ['approve', 'reject'] as const) {
       const conversation = await request(base, '/conversations', headers, { title: 'Recovery ' + decision, model });
+      // Separate transcript retention from the demo router's last-command semantics.
+      for (let index = 0; index < 8; index++) {
+        const saved = await fetch(`${base}/api/v1/conversations/${conversation.id}/messages`, {
+          method: 'POST', headers, signal: AbortSignal.timeout(15_000),
+          body: JSON.stringify({ content: [{ type: 'text', text: 'History ' + index }] }),
+        });
+        assert.equal(saved.status, 200);
+      }
       const run = await request(base, '/runs', headers, {
         conversationId: conversation.id, model, tools: [{ name: tool }], providerStreamingEnabled: true,
         content: [{ type: 'text', text: 'approval demo' }],
@@ -387,6 +395,12 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
     const db = new DatabaseSync(join(directory, 'consumer.sqlite'), { readOnly: true });
     try {
       for (const { decision, runId, path, approvalId } of pending) {
+        const snapshot = db.prepare('SELECT payload FROM run_execution_snapshots WHERE runId = ?').get(runId);
+        const { execution, trimmedMessageHistory } = JSON.parse(String(snapshot?.payload));
+        assert.equal(execution.context.mode, 'auto');
+        assert.equal(trimmedMessageHistory.length, 9);
+        assert.equal(trimmedMessageHistory[0].content[0].text, 'History 0');
+        assert.equal(trimmedMessageHistory.at(-1).content[0].text, 'approval demo');
         const recovery = await request(base, path + '/recovery', headers);
         assert.equal((recovery.pendingApproval as { approvalRequestId: string })?.approvalRequestId, approvalId);
         await request(base, path + '/approvals/' + approvalId + '/' + decision, headers, {});
@@ -404,6 +418,7 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
       db.close();
     }
 
+    await request(base, '/auth/logout', headers, {});
     await stopChild(child);
     if (process.platform !== 'win32') {
       assert.equal(child.exitCode, 0, 'Backend did not drain successfully on SIGTERM');

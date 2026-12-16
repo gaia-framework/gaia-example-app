@@ -30,12 +30,14 @@ node --test test/acceptance/development-compose.test.ts test/acceptance/self-hos
 
 ## Optional live media test
 
-To exercise publishing, recording and snapshots, use a development backend with realtime media configured, a reachable LiveKit deployment, Docker, and a dedicated test account. Build the synthetic video publisher once:
+To exercise publishing, recording and snapshots, use a development backend with realtime media configured, a reachable LiveKit deployment, Docker, and a dedicated test account. Build the synthetic video publisher before the first run and rebuild it whenever its source changes:
 
 ```sh
 docker build -t gaia-realtime-media-synthetic-publisher:local test/acceptance/realtime-media/fixtures/publisher
 ```
 
 Set `GAIA_ACCEPTANCE_API_BASE` to the backend API URL (including `/api/v1`), `GAIA_ACCEPTANCE_ORIGIN` to an allowed frontend origin, and `GAIA_ACCEPTANCE_EMAIL` and `GAIA_ACCEPTANCE_PASSWORD` to the test account credentials. If the media services are on a Docker network, set `GAIA_ACCEPTANCE_PUBLISHER_NETWORK` to the network from which the publisher can reach them. Set `GAIA_ACCEPTANCE_SKIP_VISION=true` for a media-only run. Enabling vision can incur a provider charge.
+
+The synthetic publisher requires an HTTPS WHIP endpoint by default. Its container must trust the certificate served by the ingress. If your isolated development stack advertises a plain HTTP WHIP URL, set `GAIA_ACCEPTANCE_ALLOW_INSECURE_HTTP=true` for that test run only. HTTP exposes the publisher grant to anyone who can observe that connection. Leave the flag unset on shared networks. This setting applies only to the synthetic publisher and is independent of the backend API URL.
 
 Run `yarn test:acceptance:realtime-media`. It uses the WebSocket transport by default, enrolls a disposable device, and exercises the media session through cleanup.
