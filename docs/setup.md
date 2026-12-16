@@ -71,6 +71,15 @@ The standalone backend applies pending migrations at startup, including the [exa
 
 Use `config.local.yaml` for machine-specific YAML overrides. See [Framework configuration](https://github.com/gaia-framework/gaia-framework/blob/HEAD/docs/docs/core-concepts/config.md) for file loading and environment substitution.
 
+### Activity and delegated goals
+
+Framework 1.12.0 includes [Activity and delegated goals](https://github.com/gaia-framework/gaia-framework/blob/v1.12.0/docs/docs/core-concepts/activity.md).
+Leave delegation off until the database migrations have run. To try tracking
+without allowing actions, set `delegation.mode` to `observe` and restart the
+backend. The standalone scheduler handles reconciliation. If you run workers
+separately, follow the [operating guide](https://github.com/gaia-framework/gaia-framework/blob/v1.12.0/docs/docs/deployment/delegation.md)
+to configure the scheduler and check briefing delivery.
+
 ### Conversation history and automatic compaction
 
 The example sets `ai.llm.options.execution.context.mode` to `auto` explicitly so
@@ -99,7 +108,7 @@ ai:
           mode: disabled
 ```
 
-The pinned backend-core 7.10.0 uses a short history in disabled mode and
+The pinned backend-core 7.11.0 uses a short history in disabled mode and
 requires a usable provider adapter and window in automatic mode. Test new
 providers with both text and attachments. When upgrading to a backend-core
 release that supports local input budgeting in automatic mode, keep `mode: auto`.
@@ -132,7 +141,7 @@ limit. Adjust the corresponding `BLOB_STORAGE_*` values in your environment.
 For multiple API instances, set `BLOB_STORAGE_UPLOAD_STAGING_DIRECTORY` to a
 private shared directory accessible to every instance.
 
-See [video processing and retention](https://github.com/gaia-framework/gaia-framework/blob/v1.11.0/docs/docs/core-concepts/llms.md#video-processing-and-retention)
+See [video processing and retention](https://github.com/gaia-framework/gaia-framework/blob/v1.12.0/docs/docs/core-concepts/llms.md#video-processing-and-retention)
 for processing options, tool behavior and retention settings.
 
 ## Voice and companion settings
@@ -157,7 +166,7 @@ node infra/compose/self-hosted/init.ts dev@example.test .data/compose-dev
 
 In `.data/compose-dev/backend.env`, choose one of the model configurations above. Keep its generated filesystem path `/app/data/blobs`. Compose loads the checked-in defaults, then the generated environment, then any root `.env`. A root `.env` from native development can override storage or database paths, so use a separate checkout or adjust those overrides for the container.
 
-Compose builds the backend from this checkout using published npm packages and the [Framework 1.11.0 base image](self-hosted.md#build-the-backend-image-for-your-own-platform) for Linux AMD64 or ARM64, including Apple silicon.
+Compose builds the backend from this checkout using published npm packages and the [Framework 1.12.0 base image](self-hosted.md#build-the-backend-image-for-your-own-platform) for Linux AMD64 or ARM64, including Apple silicon.
 
 ```sh
 docker compose up --build -d backend
