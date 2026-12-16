@@ -76,8 +76,10 @@ Use `config.local.yaml` for machine-specific YAML overrides. See [Framework conf
 The example sets `ai.llm.options.execution.context.mode` to `auto` explicitly so
 the pinned backend package uses automatic context management for new Runs.
 For a chat model that supports it, the adapter counts the request after reserving
-output space. At 75% of the remaining window, it compacts toward 50%. More history
-and provider summary calls can increase token usage. Saved messages stay intact.
+output space. At 75% of the remaining window, GAIA requests compaction.
+Adapters that support a target aim for 50%. Native OpenAI compaction controls
+its own output size. More history and summary calls can increase token usage.
+Saved messages stay intact.
 
 To check history with OpenAI, start a chat, supply a unique test code, exchange
 several more messages and ask for the original code. Reload to check the saved
