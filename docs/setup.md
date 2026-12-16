@@ -71,6 +71,36 @@ The standalone backend applies pending migrations at startup, including the [exa
 
 Use `config.local.yaml` for machine-specific YAML overrides. See [Framework configuration](https://github.com/gaia-framework/gaia-framework/blob/HEAD/docs/docs/core-concepts/config.md) for file loading and environment substitution.
 
+### Conversation history and automatic compaction
+
+The example sets `ai.llm.options.execution.context.mode` to `auto` explicitly so
+the pinned backend package uses automatic context management for new Runs.
+For a chat model that supports it, the adapter counts the request after reserving
+output space. At 75% of the remaining window, it compacts toward 50%. More history
+and provider summary calls can increase token usage. Saved messages stay intact.
+
+To check history with OpenAI, start a chat, supply a unique test code, exchange
+several more messages and ask for the original code. Reload to check the saved
+answer. The local approval demo routes only the latest user command. It counts
+that input in UTF-8 bytes and rejects commands that would require rewriting.
+It exercises approval and restart behavior. Use a conversational provider for recall.
+
+To turn off automatic compaction, merge the following into `config.local.yaml`
+and restart the application and any separate Run workers.
+
+```yaml
+ai:
+  llm:
+    options:
+      execution:
+        context:
+          mode: disabled
+```
+
+The pinned backend-core 7.10.0 uses a short history in disabled mode. Upgrade to
+a version with token-based history selection in both modes before relying on
+longer conversations with this opt-out. See the [framework guide](https://github.com/gaia-framework/gaia-framework/blob/develop/docs/docs/core-concepts/long-running-runs.md#history-and-compaction).
+
 ### Audio and video in chat
 
 For a model that accepts audio and video, such as `openai/gpt-6.3-astra`, install

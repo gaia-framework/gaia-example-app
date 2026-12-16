@@ -12,6 +12,7 @@ import type {
   ProviderToolCall,
   ProviderToolCallOutcome,
   RunApprovalJsonValue,
+  RunContextAdapter,
 } from "@gaia-framework/backend-core";
 
 export const EXAMPLE_PROVIDER_ID = "example-provider";
@@ -49,6 +50,19 @@ export const exampleProviderContinuationCodec = {
       throw new TypeError("Example provider approval continuation is invalid.");
     }
     return validateContinuation(values[0]);
+  },
+};
+
+// This local command router has no vendor tokenizer. Its native input is one
+// UTF-8 prompt, counted in bytes. Shortening a command could change its action.
+const commandContext: RunContextAdapter<string> = {
+  contextWindowTokens: 1_048_576,
+  reservedOutputTokens: 0,
+  async countTokens(input) {
+    return input.reduce((size, prompt) => size + Buffer.byteLength(prompt, "utf8"), 0);
+  },
+  async compact() {
+    throw new Error("The demo command is indivisible. Shorten the prompt and try again.");
   },
 };
 
@@ -115,7 +129,7 @@ export class ExampleLLMProvider implements LLMProvider {
     if (!options.approvalResumeCheckpoint) {
       // This deterministic provider reads only the latest user text.
       const input = [readLastUserText(options)];
-      const [prompt] = session ? await session.prepareRequest(binding, input) : input;
+      const [prompt] = session ? await session.prepareRequest(binding, input, commandContext) : input;
       if (typeof prompt !== "string") throw new TypeError("Expected a saved example provider prompt.");
       const route = routePrompt(prompt);
       if (route.kind === "text") {

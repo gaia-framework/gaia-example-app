@@ -2,6 +2,15 @@
 
 The API and the Runs worker both load the app’s tools, model providers and device registrations from [`createBackendOptions()`](../src/backendOptions.ts). Register an extension there so a chat that resumes on a worker can still use it.
 
+## Provider context
+
+New Runs use [automatic context management](setup.md#conversation-history-and-automatic-compaction).
+For a provider with a native request loop, pass a `RunContextAdapter` to
+`session.prepareRequest(binding, input, adapter)` and use the returned input.
+Count the complete native request, reserve space for output and compact only
+history that is safe to summarize. The demo provider counts the bytes in one
+local command. Use your provider's token counter for an actual model.
+
 ## Try the approval demo
 
 Start the backend and sign in to a compatible GAIA frontend using the [setup guide](setup.md). The **Approval Demo Provider** runs locally and needs no model API key. Keep the same `TOOL_APPROVALS_PROVIDER_CONTINUATION_ENCRYPTION_KEY` across restarts and on any separate Runs workers so they can resume a pending approval.
