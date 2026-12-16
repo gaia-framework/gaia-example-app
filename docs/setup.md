@@ -102,8 +102,9 @@ requires a usable provider adapter and window in automatic mode. Test new
 providers with both text and attachments. When upgrading to a backend-core
 release that supports local input budgeting in automatic mode, keep `mode: auto`.
 Restart the API and workers. Explicit and inherited automatic settings then use
-the same local `tiktoken` estimate. Without a model or operator window, the budget
-is 32,768 tokens including output. Check `contextCountingSkips` on new Runs to
+the same local `tiktoken` estimate. Without a model or operator window, GAIA
+uses a provider estimate if available, then falls back to 32,768 tokens including
+output. Check `contextCountingSkips` on new Runs to
 see when GAIA skipped provider counting.
 
 See the [framework guide](https://github.com/gaia-framework/gaia-framework/blob/develop/docs/docs/core-concepts/long-running-runs.md#history-and-compaction).
