@@ -97,9 +97,16 @@ ai:
           mode: disabled
 ```
 
-The pinned backend-core 7.10.0 uses a short history in disabled mode. Upgrade to
-a version with token-based history selection in both modes before relying on
-longer conversations with this opt-out. See the [framework guide](https://github.com/gaia-framework/gaia-framework/blob/develop/docs/docs/core-concepts/long-running-runs.md#history-and-compaction).
+The pinned backend-core 7.10.0 uses a short history in disabled mode.
+Explicit `auto` requires a usable provider adapter and context window. When
+adding other providers, test text and attachments separately. Once you upgrade
+to a backend-core release with automatic context enabled by default and
+estimated input budgeting, remove the whole `ai.llm.options.execution.context`
+block from both the example YAML and any overrides to inherit that behavior.
+Restart the API and workers. Inspect `contextCountingSkips` on new Runs when
+an adapter cannot count the request.
+
+See the [framework guide](https://github.com/gaia-framework/gaia-framework/blob/develop/docs/docs/core-concepts/long-running-runs.md#history-and-compaction).
 
 ### Audio and video in chat
 
