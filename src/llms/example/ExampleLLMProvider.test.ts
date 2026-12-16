@@ -62,7 +62,11 @@ function recordingSession(calls: string[]): ExecutionSession {
     toolRoundBudget: { consume: () => calls.push("consume") } as unknown as ExecutionSession["toolRoundBudget"],
     prepareExternalTurn: async (_binding, messages) => messages,
     getPreparedInput: () => [],
-    async prepareRequest(binding, input) {
+    async prepareRequest(binding, input, adapter) {
+      assert.ok(adapter);
+      assert.equal(await adapter.countTokens(input), Buffer.byteLength("approval demo"));
+      assert.ok(adapter.contextWindowTokens! > adapter.reservedOutputTokens);
+      await assert.rejects(adapter.compact(input, 1), /indivisible/);
       assert.deepEqual(binding, expectedBinding);
       assert.deepEqual(input, ["approval demo"]);
       calls.push("prepare");
