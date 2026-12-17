@@ -347,6 +347,15 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
       assert.equal(response.status, 403, `Cookie-authenticated ${route} must require CSRF`);
     }
     await verifyCustomContracts(base, headers);
+    async function assertMuseCatalog(enabled: boolean) {
+      for (const type of ['image', 'video']) {
+        const { models } = await request(base, '/models?type=' + type, headers);
+        assert(Array.isArray(models));
+        assert.equal(models.some(item => item.id === 'meta/muse-' + type + '-2.0'), enabled);
+      }
+    }
+
+    await assertMuseCatalog(false);
     const catalog = await request(base, '/models', headers);
     assert.equal(catalog.defaultModel, 'openai/gpt-6.2-sol');
     assert(Array.isArray(catalog.models));
@@ -382,9 +391,14 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
     environment.OPENAI_LLM_PROVIDER_ENABLED = 'false';
     delete environment.OPENAI_API_KEY;
     environment.DEFAULT_MODEL = model;
+    // Enable discovery with a dummy key. This test never requests generation.
+    environment.META_API_KEY = 'fixture-unused';
+    environment.META_IMAGES_PROVIDER_ENABLED = 'true';
+    environment.META_VIDEOS_PROVIDER_ENABLED = 'true';
     child = start();
     await waitForReady(child, base);
 
+    await assertMuseCatalog(true);
     const offlineCatalog = await request(base, '/models', headers);
     assert.equal(offlineCatalog.defaultModel, model);
     assert(Array.isArray(offlineCatalog.models));

@@ -29,6 +29,14 @@ ai:
           allowedExecutionModes: [client]
           # defaultExecutionMode: client
           hostedFileExpirySeconds: ${OPENAI_VIDEO_FILE_EXPIRY_SECONDS:-3600}
+      azure:
+        enabled: ${AZURE_LLM_PROVIDER_ENABLED:-false}
+        # Optional named connections and deployment registrations belong in private config.
+        endpoints:
+          realtimeWss:
+            endpoint: ${AZURE_REALTIME_WSS_ENDPOINT:-""}
+            endpointKey: ${AZURE_REALTIME_WSS_ENDPOINT_KEY:-""}
+            deployment: ${AZURE_REALTIME_DEPLOYMENT:-gpt-realtime-2.1}
     options:
       maxToolCallIterations: ${GAIA_MAX_TOOL_CALL_ITERATIONS:-100}
       execution:
@@ -36,6 +44,34 @@ ai:
           mode: auto
           triggerRatio: 0.75
           targetRatio: 0.5
+
+  # Optional generation providers. Keep editing and chat tools separately configurable.
+  images:
+    editing:
+      enabled: ${IMAGE_EDITING_ENABLED:-false}
+      maxInputImages: ${IMAGE_EDITING_MAX_INPUT_IMAGES:-4}
+      maxOutputImages: ${IMAGE_EDITING_MAX_OUTPUT_IMAGES:-4}
+    providers:
+      meta:
+        enabled: ${META_IMAGES_PROVIDER_ENABLED:-false}
+        apiKey: ${META_API_KEY:-""}
+        apiUrl: ${META_API_URL:-https://api.meta.ai/v1}
+
+  videos:
+    providers:
+      meta:
+        enabled: ${META_VIDEOS_PROVIDER_ENABLED:-false}
+        apiKey: ${META_API_KEY:-""}
+        apiUrl: ${META_API_URL:-https://api.meta.ai/v1}
+
+  speech:
+    live:
+      enabled: ${GPT_LIVE_ENABLED:-false}
+      # Optional deployment of gpt-live-1.1 on an Azure OpenAI resource.
+      azure:
+        deployment: ${AZURE_GPT_LIVE_DEPLOYMENT:-""}
+        endpoint: ${AZURE_OPENAI_ENDPOINT:-""}
+        apiKey: ${AZURE_OPENAI_ENDPOINT_KEY:-""}
 
 gaiaAccessMode: ${GAIA_ACCESS_MODE:-restricted}
 gaiaAuthEmailEnabled: ${GAIA_AUTH_EMAIL_ENABLED:-true}
@@ -136,12 +172,25 @@ watchers:
   enabled: ${WATCHERS_ENABLED:-true}
   pollIntervalMs: ${WATCHERS_POLL_INTERVAL_MS:-15000}
 
+delegation:
+  mode: ${DELEGATION_MODE:-off}
+  planning:
+    enabled: ${DELEGATION_PLANNING_ENABLED:-false}
+    maxReplansPerProblem: ${DELEGATION_MAX_REPLANS:-3}
+    shadow: ${DELEGATION_PLANNING_SHADOW:-false}
+
 tools:
   defaults:
     enabled: ${TOOLS_DEFAULTS_ENABLED:-false}
   capabilities:
     memory:
       enabled: ${MEMORY_TOOL_ENABLED:-true}
+    imageGeneration:
+      enabled: ${IMAGE_GENERATION_TOOL_ENABLED:-false}
+    imageEditing:
+      enabled: ${IMAGE_EDITING_TOOL_ENABLED:-false}
+    videoGeneration:
+      enabled: ${VIDEO_GENERATION_TOOL_ENABLED:-false}
     knowledgeBase:
       enabled: ${KNOWLEDGE_BASE_TOOL_ENABLED:-false}
     mcp:
