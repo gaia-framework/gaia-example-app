@@ -29,6 +29,12 @@ ai:
           allowedExecutionModes: [client]
           # defaultExecutionMode: client
           hostedFileExpirySeconds: ${OPENAI_VIDEO_FILE_EXPIRY_SECONDS:-3600}
+      google:
+        enabled: ${GOOGLE_LLM_PROVIDER_ENABLED:-false}
+        apiKey: ${GOOGLE_AI_API_KEY:-""}
+      meta:
+        enabled: ${META_LLM_PROVIDER_ENABLED:-false}
+        apiKey: ${META_API_KEY:-""}
       azure:
         enabled: ${AZURE_LLM_PROVIDER_ENABLED:-false}
         # Optional named connections and deployment registrations belong in private config.
@@ -72,6 +78,20 @@ ai:
         deployment: ${AZURE_GPT_LIVE_DEPLOYMENT:-""}
         endpoint: ${AZURE_OPENAI_ENDPOINT:-""}
         apiKey: ${AZURE_OPENAI_ENDPOINT_KEY:-""}
+      google:
+        enabled: ${GOOGLE_LIVE_ENABLED:-false}
+        videoEnabled: ${GOOGLE_LIVE_VIDEO_ENABLED:-true}
+        thinkingLevel: ${GOOGLE_LIVE_THINKING_LEVEL:-low}
+      meta:
+        enabled: ${META_LIVE_ENABLED:-false}
+        endpointingDelayMs: ${META_LIVE_ENDPOINTING_DELAY_MS:-600}
+        maxOutputTokens: ${META_LIVE_MAX_OUTPUT_TOKENS:-""}
+        # Only used when the caller selects Meta-hosted Responses delegation.
+        responsesModel: ${META_LIVE_RESPONSES_MODEL:-muse-ember-1.1}
+        reasoningEffort: ${META_LIVE_REASONING_EFFORT:-low}
+      clientTransport: ${GPT_LIVE_CLIENT_TRANSPORT:-websocket}
+      websocketFallbackEnabled: ${GPT_LIVE_WEBSOCKET_FALLBACK_ENABLED:-true}
+      fullCallRecordingEnabled: ${GPT_LIVE_FULL_CALL_RECORDING_ENABLED:-false}
 
 gaiaAccessMode: ${GAIA_ACCESS_MODE:-restricted}
 gaiaAuthEmailEnabled: ${GAIA_AUTH_EMAIL_ENABLED:-true}
@@ -84,6 +104,15 @@ gaiaFrameworkMetricsApiKey: ${GAIA_FRAMEWORK_METRICS_API_KEY:-""}
 
 voiceMedia:
   companionModel: ${VOICE_MEDIA_COMPANION_MODEL:-openai/gpt-6-luna}
+  delegationMode: ${GPT_LIVE_DELEGATION_MODE:-client}
+  responsesModel: ${GPT_LIVE_RESPONSES_MODEL:-gpt-6.2-sol}
+  standbyTimeoutSeconds: ${GPT_LIVE_STANDBY_TIMEOUT_SECONDS:-""}
+  singleDecisionTools: ${VOICE_MEDIA_SINGLE_DECISION_TOOLS:-true}
+  speculativeToolPlanningShadow: ${VOICE_MEDIA_SPECULATIVE_TOOL_PLANNING_SHADOW:-false}
+  singleDecisionTimeoutMs: ${VOICE_MEDIA_SINGLE_DECISION_TIMEOUT_MS:-8000}
+  # Override individual reasoning models in a configuration overlay, e.g. {"openai/gpt-6.2-sol": 2500}.
+  singleDecisionTimeoutOverrides: {}
+  primaryWebSocketRollback: ${VOICE_MEDIA_PRIMARY_WEBSOCKET_ROLLBACK:-false}
 
 auth:
   websocketRenewal:
