@@ -73,11 +73,11 @@ Use `config.local.yaml` for machine-specific YAML overrides. See [Framework conf
 
 ### Activity and delegated goals
 
-Framework 1.14.0 includes [Activity and delegated goals](https://github.com/gaia-framework/gaia-framework/blob/v1.14.0/docs/docs/core-concepts/activity.md).
+Framework 1.15.0 includes [Activity and delegated goals](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/activity.md).
 Leave delegation off until the database migrations have run. To try tracking
 without allowing actions, set `delegation.mode` to `observe` and restart the
 backend. The standalone scheduler handles reconciliation. If you run workers
-separately, follow the [operating guide](https://github.com/gaia-framework/gaia-framework/blob/v1.14.0/docs/docs/deployment/delegation.md)
+separately, follow the [operating guide](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/deployment/delegation.md)
 to configure the scheduler and check briefing delivery.
 
 Planning stays off by default. After migration, set `DELEGATION_PLANNING_ENABLED=true`
@@ -90,18 +90,18 @@ To try Muse in the Media Library, supply `META_API_KEY` through your backend
 environment. Set `META_IMAGES_PROVIDER_ENABLED=true` for images or
 `META_VIDEOS_PROVIDER_ENABLED=true` for videos. To edit images, also enable
 `IMAGE_EDITING_ENABLED`. The default edit limits are four inputs and four outputs.
-Only raise them for [models that support more](https://github.com/gaia-framework/gaia-framework/blob/v1.14.0/docs/docs/using-gaia/meta-providers.md).
+Only raise them for [models that support more](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/using-gaia/meta-providers.md).
 
 To offer the corresponding tools in chat, enable the relevant switches
 (`IMAGE_GENERATION_TOOL_ENABLED`, `IMAGE_EDITING_TOOL_ENABLED` or
 `VIDEO_GENERATION_TOOL_ENABLED`) and select the tools in **Settings → Tools**.
 Generation requests may incur provider charges.
 
-To register an [Astra deployment on Azure Foundry](https://github.com/gaia-framework/gaia-framework/blob/v1.14.0/docs/docs/core-concepts/llms.md#gpt-63-astra-on-azure-foundry),
+To register an [Astra deployment on Azure Foundry](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/llms.md#gpt-63-astra-on-azure-foundry),
 configure your connection and deployment in `config.local.yaml` and enable
 `AZURE_LLM_PROVIDER_ENABLED`. The Azure Astra template accepts text and images.
 
-For [managed GPT-Live on Azure](https://github.com/gaia-framework/gaia-framework/blob/v1.14.0/docs/docs/using-gaia/live/live-voice-operations.md),
+For [managed GPT-Live on Azure](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/using-gaia/live/live-voice-operations.md),
 deploy compatible media workers. On the API and workers set `GPT_LIVE_ENABLED=true`, `AZURE_GPT_LIVE_DEPLOYMENT`,
 `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_ENDPOINT_KEY`. Azure Realtime uses its
 own WebSocket endpoint, key and deployment. Keep private deployment registrations
@@ -110,15 +110,25 @@ and credentials out of version control.
 ### Optional Live voice providers
 
 Configure the backend and voice media workers together. Keep keys on the server.
-Both providers start disabled. Neither requires enabling GPT-Live or changing the
-chat model. GAIA delegation still needs a working reasoning model for tasks.
+Live providers start disabled. Enable only the ones you need. Google and Meta
+can run independently of GPT-Live. GAIA delegation needs a working reasoning model for tasks.
 
-- For [Meta Muse Realtime Voice](https://github.com/gaia-framework/gaia-framework/blob/v1.14.0/docs/docs/core-concepts/live.md#meta-muse-realtime-voice),
+- For [OpenAI GPT-Live 1.2](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/live.md#gpt-live-12-with-live-video),
+  supply `OPENAI_API_KEY` and set `GPT_LIVE_ENABLED=true`. Calls start with sharing off.
+  Users can share video after connecting if their device supports H.264 and
+  the worker connects to OpenAI over WebRTC. Set `GPT_LIVE_VIDEO_ENABLED=false`
+  for audio-only deployments. `GPT_LIVE_VIDEO_STREAM_FPS` sets the maximum send
+  rate from 1 to 60 fps and defaults to 30.
+  Provider (Responses) can include sampled frames in delegated requests.
+  To include up to 15 seconds of caller audio as well, review your audio sharing
+  policy before setting `GPT_LIVE_RESPONSES_MODEL=gpt-6.3-astra` and
+  `GPT_LIVE_INCLUDE_INPUT_AUDIO=true`. Caller audio is excluded by default.
+- For [Meta Muse Realtime Voice](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/live.md#meta-muse-realtime-voice),
   set `META_LIVE_ENABLED=true` and supply `META_API_KEY`. Start with GAIA tool
   handling. For Provider (Responses), check your key has access to
   `META_LIVE_RESPONSES_MODEL` (default `muse-ember-1.1`). Meta bills hosted
   reasoning separately. Muse supports audio and captions without camera sharing.
-- For [Gemini Live 1 and Duplex 1](https://github.com/gaia-framework/gaia-framework/blob/v1.14.0/docs/docs/core-concepts/live.md#gemini-live-1-and-gemini-live-duplex-1),
+- For [Gemini Live 1 and Duplex 1](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/live.md#gemini-live-1-and-gemini-live-duplex-1),
   set `GOOGLE_LIVE_ENABLED=true` and supply `GOOGLE_AI_API_KEY`. Calls begin
   with audio. Set `GOOGLE_LIVE_VIDEO_ENABLED=false` to disable video sharing.
 
@@ -154,13 +164,13 @@ ai:
           mode: disabled
 ```
 
-Backend-core 7.13.0 budgets history by tokens in disabled mode.
+Backend-core 7.14.0 budgets history by tokens in disabled mode.
 Automatic mode can use local token estimates when provider counting is unavailable.
 When no model or operator window is available, GAIA uses a provider estimate
 or a fallback of 32,768 tokens including output. Check `contextCountingSkips`
 on new Runs to see when GAIA skipped provider counting.
 
-See the [framework guide](https://github.com/gaia-framework/gaia-framework/blob/v1.14.0/docs/docs/core-concepts/long-running-runs.md#history-and-compaction).
+See the [framework guide](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/long-running-runs.md#history-and-compaction).
 
 ### Audio and video in chat
 
@@ -183,7 +193,7 @@ limit. Adjust the corresponding `BLOB_STORAGE_*` values in your environment.
 For multiple API instances, set `BLOB_STORAGE_UPLOAD_STAGING_DIRECTORY` to a
 private shared directory accessible to every instance.
 
-See [video processing and retention](https://github.com/gaia-framework/gaia-framework/blob/v1.14.0/docs/docs/core-concepts/llms.md#video-processing-and-retention)
+See [video processing and retention](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/llms.md#video-processing-and-retention)
 for processing options, tool behavior and retention settings.
 
 ## Voice and companion settings
@@ -208,7 +218,7 @@ node infra/compose/self-hosted/init.ts dev@example.test .data/compose-dev
 
 In `.data/compose-dev/backend.env`, choose one of the model configurations above. Keep its generated filesystem path `/app/data/blobs`. Compose loads the checked-in defaults, then the generated environment, then any root `.env`. A root `.env` from native development can override storage or database paths, so use a separate checkout or adjust those overrides for the container.
 
-Compose builds the backend from this checkout using published npm packages and the [Framework 1.14.0 base image](self-hosted.md#build-the-backend-image-for-your-own-platform) for Linux AMD64 or ARM64, including Apple silicon.
+Compose builds the backend from this checkout using published npm packages and the [Framework 1.15.0 base image](self-hosted.md#build-the-backend-image-for-your-own-platform) for Linux AMD64 or ARM64, including Apple silicon.
 
 ```sh
 docker compose up --build -d backend

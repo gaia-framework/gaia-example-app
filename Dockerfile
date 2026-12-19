@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG BASE_IMAGE=ghcr.io/gaia-framework/base:1.14.0@sha256:5be3ec09c812714a855bba00c28bc4c68314a2b46d62131eb4cdc185286e7bf7
+ARG BASE_IMAGE=ghcr.io/gaia-framework/base:1.15.0@sha256:97f3f003955fb8c8b3b9efb1377628bbb88db28f9f3c6f5bde19e08fc64958c3
 
 FROM scratch AS gaia-packages
 

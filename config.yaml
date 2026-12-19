@@ -73,6 +73,10 @@ ai:
   speech:
     live:
       enabled: ${GPT_LIVE_ENABLED:-false}
+      openai:
+        videoEnabled: ${GPT_LIVE_VIDEO_ENABLED:-true}
+        videoStreamFps: ${GPT_LIVE_VIDEO_STREAM_FPS:-30}
+        includeInputAudio: ${GPT_LIVE_INCLUDE_INPUT_AUDIO:-false}
       # Optional deployment of gpt-live-1.1 on an Azure OpenAI resource.
       azure:
         deployment: ${AZURE_GPT_LIVE_DEPLOYMENT:-""}
