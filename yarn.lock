@@ -1758,9 +1758,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gaia-framework/backend-core@npm:7.13.0":
-  version: 7.13.0
-  resolution: "@gaia-framework/backend-core@npm:7.13.0"
+"@gaia-framework/backend-core@npm:7.14.0":
+  version: 7.14.0
+  resolution: "@gaia-framework/backend-core@npm:7.14.0"
   dependencies:
     "@anthropic-ai/foundry-sdk": "npm:^1.0.0"
     "@anthropic-ai/sdk": "npm:^1.1.0"
@@ -1786,7 +1786,7 @@ __metadata:
     "@gaia-framework/config": "npm:0.3.1"
     "@gaia-framework/connected-device-protocol": "npm:^1.1.3"
     "@gaia-framework/mcp-runtime": "npm:^0.2.0"
-    "@gaia-framework/voice-media-runtime": "npm:^0.1.2"
+    "@gaia-framework/voice-media-runtime": "npm:^0.2.0"
     "@gaia-framework/workspace-machine-protocol": "npm:^0.2.0"
     "@google-ai/generativelanguage": "npm:4.1.1"
     "@google/genai": "npm:2.32.0"
@@ -1873,7 +1873,7 @@ __metadata:
     node-cron: "npm:^4.6.0"
     nodemailer: "npm:^10.1.4"
     octokit: "npm:^5.0.5"
-    openai: "npm:7.73.0"
+    openai: "npm:7.79.0"
     openid-client: "npm:6.8.8"
     otpauth: "npm:9.5.2"
     pdf-lib: "npm:1.17.1"
@@ -1924,7 +1924,7 @@ __metadata:
     gaia-backend: bin/gaia-backend.js
     gaia-recovery: build/src/modules/workspaces/infrastructure/recovery/operator/RunRecoveryDeployment.js
     gaia-workflow-canary: bin/gaia-workflow-canary.mjs
-  checksum: 10c0/db39aa86fca102016d42653f1a0b11562d1f50248a18abcb355e46d790865842dce4f1bf8343ba6224fd809c67b3b79d47be4dafffa5f9d4de819bb04b511217
+  checksum: 10c0/caf107ccc584ad36b12ded741fb14803b4402d5c2d526891e3e1f6c6b5d3ac9db7aee2ba680eba245b812b8f32864b15547ffe1c783a9a072f8ec12b338bb00f
   languageName: node
   linkType: hard
 
@@ -2011,13 +2011,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gaia-framework/voice-media-runtime@npm:^0.1.2":
-  version: 0.1.2
-  resolution: "@gaia-framework/voice-media-runtime@npm:0.1.2"
+"@gaia-framework/voice-media-runtime@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "@gaia-framework/voice-media-runtime@npm:0.2.0"
   dependencies:
     "@livekit/rtc-node": "npm:1.1.0"
     "@roamhq/wrtc": "npm:0.10.0"
-  checksum: 10c0/5e354020918104e956381bb203551dc4bcbfdee75dd882960f6edc911206100b3e6552ec6452f6f70c8f91d41764e95e713816a6fc12fb964fbe3cddf71e87a9
+    libopus-wasm: "npm:0.5.1"
+    werift: "npm:0.29.4"
+  checksum: 10c0/90b3202faca1979e040c65400cb088ad31396cb8c566487011391dd485a17aa705abb2f4c098ecc13874bb707c0ac31823fa8aafbd8c81d3cbd3d82648bfadc2
   languageName: node
   linkType: hard
 
@@ -3694,6 +3696,13 @@ __metadata:
   peerDependencies:
     tslib: 2
   checksum: 10c0/a720a6accaae71fa9e7fa06e93e382702aa5760ef2bdc3bc45c19dc2228a01cc735d36cb970c654bc5e88f1328d55d1f0d5eceef0b76bcc327a2ce863e7b0021
+  languageName: node
+  linkType: hard
+
+"@leichtgewicht/ip-codec@npm:^2.0.1":
+  version: 2.0.5
+  resolution: "@leichtgewicht/ip-codec@npm:2.0.5"
+  checksum: 10c0/14a0112bd59615eef9e3446fea018045720cd3da85a98f801a685a818b0d96ef2a1f7227e8d271def546b2e2a0fe91ef915ba9dc912ab7967d2317b1a051d66b
   languageName: node
   linkType: hard
 
@@ -7164,6 +7173,38 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/dns-packet@npm:*":
+  version: 5.6.5
+  resolution: "@types/dns-packet@npm:5.6.5"
+  dependencies:
+    "@types/node": "npm:*"
+  checksum: 10c0/70fa9cb77a614f65288a48749d28cc9f40ce6c60980e2b75b25eac0b4e1e4109d14edf5151fa5e7b10aae1ec6b1094a2f171b9941191ff4c9a7afe23116b9edc
+  languageName: node
+  linkType: hard
+
+"@types/dom-mediacapture-transform@npm:^0.1.11":
+  version: 0.1.12
+  resolution: "@types/dom-mediacapture-transform@npm:0.1.12"
+  dependencies:
+    "@types/dom-webcodecs": "npm:*"
+  checksum: 10c0/340d31b37dd12c4c145d9cb1e10057376bcbefeb32833bb829a9cea430e04ddc6f5a942479f92ad9f33adb8ee0fe208675cb1f3f1ad501c8e8c50f0a14cd496c
+  languageName: node
+  linkType: hard
+
+"@types/dom-webcodecs@npm:*":
+  version: 0.1.19
+  resolution: "@types/dom-webcodecs@npm:0.1.19"
+  checksum: 10c0/bb6e04daf5c22eda547db38ddc000d978b5af6203a519962859439a14c3455ce89edeea33d9464f698872a3540971c20c7cda354a5535b1a3bc18cbdddcdf843
+  languageName: node
+  linkType: hard
+
+"@types/dom-webcodecs@npm:0.1.13":
+  version: 0.1.13
+  resolution: "@types/dom-webcodecs@npm:0.1.13"
+  checksum: 10c0/16683fd0330fdfbb867affec1c18fd493d88433a4ec66257579adc5d07b07e9492268b4401e9017b7388b13750722365b0392b375e39c84e74f564d5b4f634a4
+  languageName: node
+  linkType: hard
+
 "@types/estree@npm:^1.0.8":
   version: 1.0.11
   resolution: "@types/estree@npm:1.0.11"
@@ -7292,6 +7333,16 @@ __metadata:
   version: 2.1.0
   resolution: "@types/ms@npm:2.1.0"
   checksum: 10c0/5ce692ffe1549e1b827d99ef8ff71187457e0eb44adbae38fdf7b9a74bae8d20642ee963c14516db1d35fa2652e65f47680fdf679dcbde52bbfadd021f497225
+  languageName: node
+  linkType: hard
+
+"@types/multicast-dns@npm:^7.2.4":
+  version: 7.2.4
+  resolution: "@types/multicast-dns@npm:7.2.4"
+  dependencies:
+    "@types/dns-packet": "npm:*"
+    "@types/node": "npm:*"
+  checksum: 10c0/f2d7e62cd6cbd1042e2f1c42b9dfa1e5f6c509836d86f2d4b16d803bb0cb3d30e2c740e54ba9d887adbf0b67fb17cd636b5a34efd1911ed5df55a8c4de85e48a
   languageName: node
   linkType: hard
 
@@ -9519,6 +9570,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"dns-packet@npm:^5.2.2":
+  version: 5.6.1
+  resolution: "dns-packet@npm:5.6.1"
+  dependencies:
+    "@leichtgewicht/ip-codec": "npm:^2.0.1"
+  checksum: 10c0/8948d3d03063fb68e04a1e386875f8c3bcc398fc375f535f2b438fad8f41bf1afa6f5e70893ba44f4ae884c089247e0a31045722fa6ff0f01d228da103f1811d
+  languageName: node
+  linkType: hard
+
 "docker-modem@npm:^5.0.7":
   version: 5.0.7
   resolution: "docker-modem@npm:5.0.7"
@@ -10683,7 +10743,7 @@ __metadata:
   dependencies:
     "@gaia-framework/action-executor-core": "npm:1.2.2"
     "@gaia-framework/arduino-serial-runtime": "npm:1.0.0"
-    "@gaia-framework/backend-core": "npm:7.13.0"
+    "@gaia-framework/backend-core": "npm:7.14.0"
     "@gaia-framework/connected-device-protocol": "npm:1.1.3"
     "@gaia-framework/device-runtime-cli": "npm:1.2.2"
     "@gaia-framework/device-runtime-core": "npm:1.3.3"
@@ -12609,6 +12669,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"libopus-wasm@npm:0.5.1":
+  version: 0.5.1
+  resolution: "libopus-wasm@npm:0.5.1"
+  checksum: 10c0/a2d3d363aab3d158c49f7bb5e3b900bf44d677b04a534df1c832b17319303c6d0382f0a05c8138a2af7c87bbdaccfcbd3e4556b27dcf5f1a2c5fce2371cb30d5
+  languageName: node
+  linkType: hard
+
 "liftoff@npm:^5.0.1":
   version: 5.0.1
   resolution: "liftoff@npm:5.0.1"
@@ -13023,6 +13090,16 @@ __metadata:
   version: 1.1.0
   resolution: "media-typer@npm:1.1.0"
   checksum: 10c0/7b4baa40b25964bb90e2121ee489ec38642127e48d0cc2b6baa442688d3fde6262bfdca86d6bbf6ba708784afcac168c06840c71facac70e390f5f759ac121b9
+  languageName: node
+  linkType: hard
+
+"mediabunny@npm:^1.62.1":
+  version: 1.66.8
+  resolution: "mediabunny@npm:1.66.8"
+  dependencies:
+    "@types/dom-mediacapture-transform": "npm:^0.1.11"
+    "@types/dom-webcodecs": "npm:0.1.13"
+  checksum: 10c0/94de15fe85e87e9de76a268d1523f1c61bffb6890d360b87ced651c465069f98460bb00c030659c54469a8fe6baae193c7fa08e4fc605e0a12963bb73f8b850f
   languageName: node
   linkType: hard
 
@@ -13853,6 +13930,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"multicast-dns@npm:^7.2.5":
+  version: 7.2.5
+  resolution: "multicast-dns@npm:7.2.5"
+  dependencies:
+    dns-packet: "npm:^5.2.2"
+    thunky: "npm:^1.0.2"
+  bin:
+    multicast-dns: cli.js
+  checksum: 10c0/5120171d4bdb1577764c5afa96e413353bff530d1b37081cb29cccc747f989eb1baf40574fe8e27060fc1aef72b59c042f72b9b208413de33bcf411343c69057
+  languageName: node
+  linkType: hard
+
 "mute-stdout@npm:^2.0.0":
   version: 2.0.0
   resolution: "mute-stdout@npm:2.0.0"
@@ -14294,9 +14383,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"openai@npm:7.73.0":
-  version: 7.73.0
-  resolution: "openai@npm:7.73.0"
+"openai@npm:7.79.0":
+  version: 7.79.0
+  resolution: "openai@npm:7.79.0"
   peerDependencies:
     "@aws-sdk/credential-provider-node": ">=3.972.0 <4"
     "@smithy/hash-node": ">=4.3.0 <5"
@@ -14320,7 +14409,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10c0/4845e90244d720f49b14c3f0d485f91f62f438c968e009cd8d055a8c446b5c8a4401d422ad34975424edd2ce810891317e8e7c43081ee9c0be6b8e8ea64a5acf
+  checksum: 10c0/d7c94be410ae9926d985d2b7cd0a117cd8a118f284886da24f232a0aa46613636ce892d968406bb585bd7d1d8ec17a048b639a14b21be9319c43bc189f60ba9b
   languageName: node
   linkType: hard
 
@@ -16662,6 +16751,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"thunky@npm:^1.0.2":
+  version: 1.1.0
+  resolution: "thunky@npm:1.1.0"
+  checksum: 10c0/369764f39de1ce1de2ba2fa922db4a3f92e9c7f33bcc9a713241bc1f4a5238b484c17e0d36d1d533c625efb00e9e82c3e45f80b47586945557b45abb890156d2
+  languageName: node
+  linkType: hard
+
 "tiktoken@npm:^1.0.22":
   version: 1.0.22
   resolution: "tiktoken@npm:1.0.22"
@@ -17448,6 +17544,18 @@ __metadata:
   bin:
     webpack: bin/webpack.js
   checksum: 10c0/dfd4ec1b3098b6718e95b58ac68c9aa344c9ff66de30b13fafd6e35fecb7e0b6ceb8ed183da8e0a79c73b15747d64548aa34f4dd1e71b3be80672bd4300c9b85
+  languageName: node
+  linkType: hard
+
+"werift@npm:0.29.4":
+  version: 0.29.4
+  resolution: "werift@npm:0.29.4"
+  dependencies:
+    "@types/multicast-dns": "npm:^7.2.4"
+    buffer: "npm:^6.0.3"
+    mediabunny: "npm:^1.62.1"
+    multicast-dns: "npm:^7.2.5"
+  checksum: 10c0/2c240fa83d4e98f6aab856dd234900e10c7d75aee27dfd8e1106627884c5f6a8d34ce4d57d1683a02724699daf6b64d731d6c81a7850c91e1f47d37b82fa98fe
   languageName: node
   linkType: hard
 
