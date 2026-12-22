@@ -71,13 +71,45 @@ The standalone backend applies pending migrations at startup, including the [exa
 
 Use `config.local.yaml` for machine-specific YAML overrides. See [Framework configuration](https://github.com/gaia-framework/gaia-framework/blob/HEAD/docs/docs/core-concepts/config.md) for file loading and environment substitution.
 
+### Inspect conversations and runs
+
+Apply the Framework migrations before upgrading separately managed API and worker processes.
+In chat, choose **Inspect conversation** to compare turns or **Inspect run** to open a single timeline.
+Owners can inspect retained records without an external telemetry service.
+Set `RUN_DIAGNOSTICS_ENABLED=false` to stop collecting extra timing intervals and configuration revisions,
+or `RUN_FEEDBACK_ENABLED=false` to disable ratings for completed runs.
+
+Client timing reports default to off. To sample 10% of eligible client measurements, configure an
+OpenTelemetry collector, enable `OTEL_ENABLED` and set `RUN_CLIENT_SAMPLE_RATE=0.1`.
+Leave `observability.mediaGenerationEstimates` empty unless you have deployment-specific rates.
+See [metrics and cost estimates](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/using-gaia/metrics.md).
+
+### Interactive answers and Desk
+
+The standard Framework app registers `present_ui` itself. This example uses the published backend package
+and a separate set of tools. To offer [interactive answers](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/guides/interactive-answers.md),
+include the [versioned tool implementation](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/apps/backend/src/interactiveAnswers.ts)
+in your app and add `...interactiveAnswerTools()` to the tools array in [createBackendOptions](../src/backendOptions.ts).
+Uncomment the `interactiveAnswers` block in `config.yaml`, then rebuild the API and workers.
+Users start with the tool off and can choose **On request** or **Automatic** under **Settings → Tools → Interactive answers**.
+
+All six [Desk write permissions](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/core-concepts/integrations.md)
+default to off. Configure a shared `INTEGRATION_OAUTH_TOKEN_ENCRYPTION_KEY` and follow the
+[Google Workspace](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/deployment/google-workspace.md) or
+[Microsoft](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/deployment/microsoft-workspace.md)
+setup guide before connecting an account. For proposals in chat or voice, enable `INTEGRATIONS_TOOL_ENABLED`
+and select the required tools. Review and approve the proposed action on screen.
+To allow saving reviewed mail drafts,
+set `DESK_MAIL_DRAFTS_ENABLED=true` and leave `DESK_MAIL_SEND_ENABLED=false` to keep sending disabled in Desk.
+Apply the same settings to each API replica.
+
 ### Activity and delegated goals
 
-Framework 1.15.0 includes [Activity and delegated goals](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/activity.md).
+Framework 1.16.0 includes [Activity and delegated goals](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/core-concepts/activity.md).
 Leave delegation off until the database migrations have run. To try tracking
 without allowing actions, set `delegation.mode` to `observe` and restart the
 backend. The standalone scheduler handles reconciliation. If you run workers
-separately, follow the [operating guide](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/deployment/delegation.md)
+separately, follow the [operating guide](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/deployment/delegation.md)
 to configure the scheduler and check briefing delivery.
 
 Planning stays off by default. After migration, set `DELEGATION_PLANNING_ENABLED=true`
@@ -90,18 +122,18 @@ To try Muse in the Media Library, supply `META_API_KEY` through your backend
 environment. Set `META_IMAGES_PROVIDER_ENABLED=true` for images or
 `META_VIDEOS_PROVIDER_ENABLED=true` for videos. To edit images, also enable
 `IMAGE_EDITING_ENABLED`. The default edit limits are four inputs and four outputs.
-Only raise them for [models that support more](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/using-gaia/meta-providers.md).
+Only raise them for [models that support more](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/using-gaia/meta-providers.md).
 
 To offer the corresponding tools in chat, enable the relevant switches
 (`IMAGE_GENERATION_TOOL_ENABLED`, `IMAGE_EDITING_TOOL_ENABLED` or
 `VIDEO_GENERATION_TOOL_ENABLED`) and select the tools in **Settings → Tools**.
 Generation requests may incur provider charges.
 
-To register an [Astra deployment on Azure Foundry](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/llms.md#gpt-63-astra-on-azure-foundry),
+To register an [Astra deployment on Azure Foundry](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/core-concepts/llms.md#gpt-63-astra-on-azure-foundry),
 configure your connection and deployment in `config.local.yaml` and enable
 `AZURE_LLM_PROVIDER_ENABLED`. The Azure Astra template accepts text and images.
 
-For [managed GPT-Live on Azure](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/using-gaia/live/live-voice-operations.md),
+For [managed GPT-Live on Azure](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/using-gaia/live/live-voice-operations.md),
 deploy compatible media workers. On the API and workers set `GPT_LIVE_ENABLED=true`, `AZURE_GPT_LIVE_DEPLOYMENT`,
 `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_ENDPOINT_KEY`. Azure Realtime uses its
 own WebSocket endpoint, key and deployment. Keep private deployment registrations
@@ -113,7 +145,7 @@ Configure the backend and voice media workers together. Keep keys on the server.
 Live providers start disabled. Enable only the ones you need. Google and Meta
 can run independently of GPT-Live. GAIA delegation needs a working reasoning model for tasks.
 
-- For [OpenAI GPT-Live 1.2](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/live.md#gpt-live-12-with-live-video),
+- For [OpenAI GPT-Live 1.2](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/core-concepts/live.md#gpt-live-12-with-live-video),
   supply `OPENAI_API_KEY` and set `GPT_LIVE_ENABLED=true`. Calls start with sharing off.
   Users can share video after connecting if their device supports H.264 and
   the worker connects to OpenAI over WebRTC. Set `GPT_LIVE_VIDEO_ENABLED=false`
@@ -123,12 +155,12 @@ can run independently of GPT-Live. GAIA delegation needs a working reasoning mod
   To include up to 15 seconds of caller audio as well, review your audio sharing
   policy before setting `GPT_LIVE_RESPONSES_MODEL=gpt-6.3-astra` and
   `GPT_LIVE_INCLUDE_INPUT_AUDIO=true`. Caller audio is excluded by default.
-- For [Meta Muse Realtime Voice](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/live.md#meta-muse-realtime-voice),
+- For [Meta Muse Realtime Voice](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/core-concepts/live.md#meta-muse-realtime-voice),
   set `META_LIVE_ENABLED=true` and supply `META_API_KEY`. Start with GAIA tool
   handling. For Provider (Responses), check your key has access to
   `META_LIVE_RESPONSES_MODEL` (default `muse-ember-1.1`). Meta bills hosted
   reasoning separately. Muse supports audio and captions without camera sharing.
-- For [Gemini Live 1 and Duplex 1](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/live.md#gemini-live-1-and-gemini-live-duplex-1),
+- For [Gemini Live 1 and Duplex 1](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/core-concepts/live.md#gemini-live-1-and-gemini-live-duplex-1),
   set `GOOGLE_LIVE_ENABLED=true` and supply `GOOGLE_AI_API_KEY`. Calls begin
   with audio. Set `GOOGLE_LIVE_VIDEO_ENABLED=false` to disable video sharing.
 
@@ -164,13 +196,17 @@ ai:
           mode: disabled
 ```
 
-Backend-core 7.14.0 budgets history by tokens in disabled mode.
+When no explicit output budget is set, chat uses the deployment or model default, then the known output limit.
+For models without either value, set `GAIA_FALLBACK_OUTPUT_TOKENS` (default 8,192).
+See [output budgets](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/core-concepts/llms.md#output-budgets).
+
+Backend-core budgets history by tokens in disabled mode.
 Automatic mode can use local token estimates when provider counting is unavailable.
 When no model or operator window is available, GAIA uses a provider estimate
 or a fallback of 32,768 tokens including output. Check `contextCountingSkips`
 on new Runs to see when GAIA skipped provider counting.
 
-See the [framework guide](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/long-running-runs.md#history-and-compaction).
+See the [framework guide](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/core-concepts/long-running-runs.md#history-and-compaction).
 
 ### Audio and video in chat
 
@@ -193,7 +229,7 @@ limit. Adjust the corresponding `BLOB_STORAGE_*` values in your environment.
 For multiple API instances, set `BLOB_STORAGE_UPLOAD_STAGING_DIRECTORY` to a
 private shared directory accessible to every instance.
 
-See [video processing and retention](https://github.com/gaia-framework/gaia-framework/blob/v1.15.0/docs/docs/core-concepts/llms.md#video-processing-and-retention)
+See [video processing and retention](https://github.com/gaia-framework/gaia-framework/blob/v1.16.0/docs/docs/core-concepts/llms.md#video-processing-and-retention)
 for processing options, tool behavior and retention settings.
 
 ## Voice and companion settings
@@ -218,7 +254,7 @@ node infra/compose/self-hosted/init.ts dev@example.test .data/compose-dev
 
 In `.data/compose-dev/backend.env`, choose one of the model configurations above. Keep its generated filesystem path `/app/data/blobs`. Compose loads the checked-in defaults, then the generated environment, then any root `.env`. A root `.env` from native development can override storage or database paths, so use a separate checkout or adjust those overrides for the container.
 
-Compose builds the backend from this checkout using published npm packages and the [Framework 1.15.0 base image](self-hosted.md#build-the-backend-image-for-your-own-platform) for Linux AMD64 or ARM64, including Apple silicon.
+Compose builds the backend from this checkout using published npm packages and the [Framework 1.16.0 base image](self-hosted.md#build-the-backend-image-for-your-own-platform) for Linux AMD64 or ARM64, including Apple silicon.
 
 ```sh
 docker compose up --build -d backend
