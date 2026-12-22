@@ -44,6 +44,7 @@ ai:
             endpointKey: ${AZURE_REALTIME_WSS_ENDPOINT_KEY:-""}
             deployment: ${AZURE_REALTIME_DEPLOYMENT:-gpt-realtime-2.1}
     options:
+      fallbackOutputTokens: ${GAIA_FALLBACK_OUTPUT_TOKENS:-8192}
       maxToolCallIterations: ${GAIA_MAX_TOOL_CALL_ITERATIONS:-100}
       execution:
         context:
@@ -216,6 +217,11 @@ tools:
   defaults:
     enabled: ${TOOLS_DEFAULTS_ENABLED:-false}
   capabilities:
+    integrations:
+      enabled: ${INTEGRATIONS_TOOL_ENABLED:-false}
+    # For apps that register the optional present_ui tool in src/backendOptions.ts.
+    # interactiveAnswers:
+    #   enabled: ${GAIA_A2UI_PREVIEW:-true}
     memory:
       enabled: ${MEMORY_TOOL_ENABLED:-true}
     imageGeneration:
@@ -273,12 +279,44 @@ email:
       enabled: ${EMAIL_WELCOME_ENABLED:-false}
 
 integrations:
+  desk:
+    contactWrites: ${DESK_CONTACT_WRITES_ENABLED:-false}
+    mailDrafts: ${DESK_MAIL_DRAFTS_ENABLED:-false}
+    mailOrganization: ${DESK_MAIL_ORGANIZATION_ENABLED:-false}
+    mailSend: ${DESK_MAIL_SEND_ENABLED:-false}
+    fileCreation: ${DESK_FILE_CREATION_ENABLED:-false}
+    fileChanges: ${DESK_FILE_CHANGES_ENABLED:-false}
   oauthTokenEncryptionKey: ${INTEGRATION_OAUTH_TOKEN_ENCRYPTION_KEY:-""}
+  microsoft:
+    enabled: ${MICROSOFT_INTEGRATION_ENABLED:-false}
+    tenantId: ${MICROSOFT_INTEGRATION_TENANT_ID:-common}
+    returnUris: ${MICROSOFT_INTEGRATION_RETURN_URIS:-gaia://oauth-callback,gaiaai://integrations}
+    oauth:
+      clientId: ${MICROSOFT_INTEGRATION_OAUTH_CLIENT_ID:-""}
+      clientSecret: ${MICROSOFT_INTEGRATION_OAUTH_CLIENT_SECRET:-""}
+      redirectUri: ${MICROSOFT_INTEGRATION_OAUTH_REDIRECT_URI:-""}
+
+  # Workspace integration is separate from Google sign-in and Gemini provider configuration.
+  google:
+    enabled: ${GOOGLE_INTEGRATION_ENABLED:-false}
+    returnUris: ${GOOGLE_INTEGRATION_RETURN_URIS:-gaia://oauth-callback,gaiaai://integrations}
+    oauth:
+      clientId: ${GOOGLE_INTEGRATION_OAUTH_CLIENT_ID:-""}
+      clientSecret: ${GOOGLE_INTEGRATION_OAUTH_CLIENT_SECRET:-""}
+      redirectUri: ${GOOGLE_INTEGRATION_OAUTH_REDIRECT_URI:-""}
   news:
     bingNews:
       apiKey: ${BINGNEWS_API_KEY:-""}
   github:
     enabled: ${GITHUB_INTEGRATION_ENABLED:-false}
+
+observability:
+  # Optional flat rates per completed provider operation. No prices are assumed.
+  mediaGenerationEstimates: []
+  runDiagnostics:
+    enabled: ${RUN_DIAGNOSTICS_ENABLED:-true}
+    feedbackEnabled: ${RUN_FEEDBACK_ENABLED:-true}
+    clientSampleRate: ${RUN_CLIENT_SAMPLE_RATE:-0}
 
 logging:
   level: ${LOG_LEVEL:-info}
