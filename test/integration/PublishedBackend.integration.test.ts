@@ -305,6 +305,8 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
   // Exercise the shipped catalog while the approval test explicitly selects its local provider.
   delete environment.DEFAULT_MODEL;
   delete environment.OPENAI_LLM_PROVIDER_ENABLED;
+  delete environment.RUN_DIAGNOSTICS_ENABLED;
+  delete environment.RUN_FEEDBACK_ENABLED;
   let output = '';
   const record = (chunk: Buffer) => {
     output = (output + chunk.toString()).slice(-16_384);
@@ -347,6 +349,13 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
       assert.equal(response.status, 403, `Cookie-authenticated ${route} must require CSRF`);
     }
     await verifyCustomContracts(base, headers);
+
+    const experience = await request(base, '/runs/experience/config', headers);
+    assert.equal(experience.inspectionEnabled, true);
+    assert.equal(experience.conversationInspectionEnabled, true);
+    assert.equal(experience.sampleRate, 0);
+    assert.equal(experience.coverageEnabled, false);
+
     async function assertMuseCatalog(enabled: boolean) {
       for (const type of ['image', 'video']) {
         const { models } = await request(base, '/models?type=' + type, headers);
@@ -384,7 +393,7 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
       const recovery = await request(base, path + '/recovery', headers);
       const approval = recovery.pendingApproval as { approvalRequestId: string };
       assert.equal(typeof approval?.approvalRequestId, 'string');
-      pending.push({ decision, runId, path, approvalId: approval.approvalRequestId });
+      pending.push({ decision, runId, path, conversationId: conversation.id, approvalId: approval.approvalRequestId });
     }
 
     await stopChild(child);
@@ -408,7 +417,7 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
 
     const db = new DatabaseSync(join(directory, 'consumer.sqlite'), { readOnly: true });
     try {
-      for (const { decision, runId, path, approvalId } of pending) {
+      for (const { decision, runId, path, conversationId, approvalId } of pending) {
         const snapshot = db.prepare('SELECT payload FROM run_execution_snapshots WHERE runId = ?').get(runId);
         const { execution, trimmedMessageHistory } = JSON.parse(String(snapshot?.payload));
         assert.equal(execution.context.mode, 'auto');
@@ -419,6 +428,18 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
         assert.equal((recovery.pendingApproval as { approvalRequestId: string })?.approvalRequestId, approvalId);
         await request(base, path + '/approvals/' + approvalId + '/' + decision, headers, {});
         await waitForRun(base, runId, headers, 'completed');
+
+        const inspection = await request(base, path + '/inspection', headers);
+        assert.equal(inspection.runId, runId);
+        assert.equal(inspection.feedbackEnabled, true);
+
+        const summary = await request(base, `/runs/conversations/${conversationId}/inspection`, headers);
+        assert.equal(summary.conversationId, conversationId);
+        assert(Array.isArray(summary.turns));
+        assert.deepEqual(summary.turns.map(turn => turn.runId), [runId]);
+        assert.equal(summary.turns[0].status, 'completed');
+        assert.equal(summary.toolCalls, 1);
+
         const result = await request(base, path + '/result', headers);
         const body = JSON.stringify(result);
         if (decision === 'approve') assert.match(body, /demo-[a-f0-9]{16}/);
