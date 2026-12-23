@@ -202,6 +202,25 @@ queues:
     memory: {}
   defaultProvider: ${QUEUE_PROVIDER:-memory}
 
+runs:
+  subagents:
+    enabled: ${SUBAGENTS_ENABLED:-true}
+    maxConcurrent: ${SUBAGENTS_MAX_CONCURRENT:-3}
+    maxTotal: ${SUBAGENTS_MAX_TOTAL:-8}
+    teams:
+      enabled: ${AGENT_TEAMS_ENABLED:-false}
+      messaging: ${AGENT_TEAM_MESSAGING_ENABLED:-false}
+      maxTasks: ${AGENT_TEAM_MAX_TASKS:-32}
+      maxDependencies: ${AGENT_TEAM_MAX_DEPENDENCIES:-96}
+      maxAttempts: ${AGENT_TEAM_MAX_ATTEMPTS:-3}
+      maxNotes: ${AGENT_TEAM_MAX_NOTES:-32}
+
+conversationNavigation:
+  pins: ${CONVERSATION_PINS_ENABLED:-true}
+  paging: ${CONVERSATION_PAGING_ENABLED:-true}
+  budgetedHistory: ${CONVERSATION_BUDGETED_HISTORY_ENABLED:-true}
+  continuation: ${CONVERSATION_CONTINUATION_ENABLED:-true}
+
 watchers:
   enabled: ${WATCHERS_ENABLED:-true}
   pollIntervalMs: ${WATCHERS_POLL_INTERVAL_MS:-15000}
@@ -214,9 +233,15 @@ delegation:
     shadow: ${DELEGATION_PLANNING_SHADOW:-false}
 
 tools:
+  puppeteer:
+    # Require the Chromium sandbox only on compatible Linux hosts.
+    requireSandbox: false
+    blockedCidrs: []
   defaults:
     enabled: ${TOOLS_DEFAULTS_ENABLED:-false}
   capabilities:
+    subagents:
+      enabled: ${SUBAGENTS_ENABLED:-true}
     integrations:
       enabled: ${INTEGRATIONS_TOOL_ENABLED:-false}
     # For apps that register the optional present_ui tool in src/backendOptions.ts.
