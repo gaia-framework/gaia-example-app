@@ -307,6 +307,11 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
   delete environment.OPENAI_LLM_PROVIDER_ENABLED;
   delete environment.RUN_DIAGNOSTICS_ENABLED;
   delete environment.RUN_FEEDBACK_ENABLED;
+  delete environment.SUBAGENTS_ENABLED;
+  delete environment.AGENT_TEAMS_ENABLED;
+  delete environment.AGENT_TEAM_MESSAGING_ENABLED;
+  delete environment.CONVERSATION_PINS_ENABLED;
+  delete environment.CONVERSATION_PAGING_ENABLED;
   let output = '';
   const record = (chunk: Buffer) => {
     output = (output + chunk.toString()).slice(-16_384);
@@ -364,6 +369,10 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
       }
     }
 
+    const defaults = await request(base, '/agent-teams', headers);
+    assert.equal(defaults.enabled, false);
+    assert.equal(defaults.messaging, false);
+
     await assertMuseCatalog(false);
     const catalog = await request(base, '/models', headers);
     assert.equal(catalog.defaultModel, 'openai/gpt-6.2-sol');
@@ -374,6 +383,10 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
     const pending = [];
     for (const decision of ['approve', 'reject'] as const) {
       const conversation = await request(base, '/conversations', headers, { title: 'Recovery ' + decision, model });
+      assert.equal(conversation.messagePagingSupported, true);
+      assert.equal(conversation.pinRevision, 0);
+      assert.equal(conversation.pinnedAt, null);
+
       // Separate transcript retention from the demo router's last-command semantics.
       for (let index = 0; index < 8; index++) {
         const saved = await fetch(`${base}/api/v1/conversations/${conversation.id}/messages`, {
@@ -404,8 +417,17 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
     environment.META_API_KEY = 'fixture-unused';
     environment.META_IMAGES_PROVIDER_ENABLED = 'true';
     environment.META_VIDEOS_PROVIDER_ENABLED = 'true';
+    environment.SUBAGENTS_ENABLED = 'true';
+    environment.AGENT_TEAMS_ENABLED = 'true';
+    environment.AGENT_TEAM_MAX_TASKS = '12';
     child = start();
     await waitForReady(child, base);
+
+    const teams = await request(base, '/agent-teams', headers);
+    assert.equal(teams.enabled, true);
+    assert.equal(teams.messaging, false);
+    assert(teams.limits && typeof teams.limits === 'object' && 'maxTasks' in teams.limits);
+    assert.equal(teams.limits.maxTasks, 12);
 
     await assertMuseCatalog(true);
     const offlineCatalog = await request(base, '/models', headers);

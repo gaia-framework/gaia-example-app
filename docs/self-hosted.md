@@ -68,11 +68,11 @@ docker build -t gaia-example-backend:local .
 docker image inspect gaia-example-backend:local --format '{{.Os}}/{{.Architecture}}'
 ```
 
-The [Dockerfile](../Dockerfile) pins the Framework 1.16.0 base image by its multi-platform index digest. Docker selects the Linux AMD64 or ARM64 image for the build target. Both include Node, Chromium, Deno, FFmpeg and yt-dlp. Native dependencies compile for the target architecture on Debian Bookworm. The backend runs as UID/GID 10001 on port 3001.
+The [Dockerfile](../Dockerfile) pins the Framework 1.17.0 base image by its multi-platform index digest. Docker selects the Linux AMD64 or ARM64 image for the build target. Both include Node, Chromium, Deno, FFmpeg and yt-dlp. Native dependencies compile for the target architecture on Debian Bookworm. The backend runs as UID/GID 10001 on port 3001.
 
 To target another architecture, add `--platform linux/arm64` or `--platform linux/amd64` to `docker build`. Cross-builds need a builder with emulation or native workers for the requested platform. Check the frontend image separately with `docker buildx imagetools inspect <frontend-image>`. For an ARM64 stack, use an ARM64-compatible frontend or build it from the Framework checkout.
 
-You can override the base with `--build-arg BASE_IMAGE=<reference>` or set `GAIA_BASE_IMAGE` for the self-hosting launcher. Use a compatible base that supports every target you build. Builds with local package archives require the Debian builder’s `/bin/tar`. The Docker Hub mirror is `docker.io/gaiaframework/base:1.16.0`. For local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
+You can override the base with `--build-arg BASE_IMAGE=<reference>` or set `GAIA_BASE_IMAGE` for the self-hosting launcher. Use a compatible base that supports every target you build. Builds with local package archives require the Debian builder’s `/bin/tar`. The Docker Hub mirror is `docker.io/gaiaframework/base:1.17.0`. For local package archives, add `--build-context "gaia-packages=$GAIA_PACKAGE_DIR"`.
 
 Supply the backend environment and database connection, mount deployment-specific YAML at `/app/config.production.local.yaml`, and provide writable persistent storage at `/app/data` for local files. Check `/health/ready` after startup. The default `/api/v1/custom-router/bar` route returns `{"message":"Bar endpoint"}` and verifies that this app’s router is loaded.
 
