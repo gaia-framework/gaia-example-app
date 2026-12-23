@@ -1,5 +1,7 @@
 # GAIA Example App
 
+[![CI](https://github.com/gaia-framework/gaia-example-app/actions/workflows/build.yaml/badge.svg?branch=main)](https://github.com/gaia-framework/gaia-example-app/actions/workflows/build.yaml) [![SonarQube Cloud Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=gaia-framework_gaia-example-app&metric=alert_status)](https://sonarcloud.io/dashboard?id=gaia-framework_gaia-example-app)
+
 A runnable TypeScript backend built with GAIA Framework. Use it to add a tool, mount an HTTP route or register a model provider in an application outside the Framework repository. The included approval demo runs locally without a model API key or device hardware.
 
 ## Run the example
