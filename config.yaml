@@ -35,6 +35,20 @@ ai:
       meta:
         enabled: ${META_LLM_PROVIDER_ENABLED:-false}
         apiKey: ${META_API_KEY:-""}
+      silkcompute:
+        enabled: ${SILK_COMPUTE_LLM_PROVIDER_ENABLED:-false}
+        apiKey: ${SILK_COMPUTE_API_KEY:-""}
+        apiUrl: ${SILK_COMPUTE_API_URL:-https://api.silkcompute.com}
+      abliteration:
+        enabled: ${ABLITERATION_AI_LLM_PROVIDER_ENABLED:-false}
+        apiKey: ${ABLITERATION_AI_API_KEY:-""}
+        apiUrl: ${ABLITERATION_AI_API_URL:-https://api.abliteration.ai/v1}
+      zai:
+        enabled: ${Z_AI_LLM_PROVIDER_ENABLED:-false}
+        apiKey: ${Z_AI_API_KEY:-""}
+        apiUrl: ${Z_AI_API_URL:-https://api.z.ai/api/paas/v4}
+        requestTimeoutMs: ${Z_AI_REQUEST_TIMEOUT_MS:-180000}
+        maximumRetries: ${Z_AI_MAXIMUM_RETRIES:-1}
       azure:
         enabled: ${AZURE_LLM_PROVIDER_ENABLED:-false}
         # Optional named connections and deployment registrations belong in private config.
@@ -213,7 +227,8 @@ runs:
       maxTasks: ${AGENT_TEAM_MAX_TASKS:-32}
       maxDependencies: ${AGENT_TEAM_MAX_DEPENDENCIES:-96}
       maxAttempts: ${AGENT_TEAM_MAX_ATTEMPTS:-3}
-      maxNotes: ${AGENT_TEAM_MAX_NOTES:-32}
+      maxNotes: ${AGENT_TEAM_MAX_NOTES:-128}
+      leadRequestReserve: ${AGENT_TEAM_LEAD_REQUEST_RESERVE:-0}
 
 conversationNavigation:
   pins: ${CONVERSATION_PINS_ENABLED:-true}
