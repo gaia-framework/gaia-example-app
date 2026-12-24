@@ -310,6 +310,8 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
   delete environment.SUBAGENTS_ENABLED;
   delete environment.AGENT_TEAMS_ENABLED;
   delete environment.AGENT_TEAM_MESSAGING_ENABLED;
+  delete environment.AGENT_TEAM_MAX_NOTES;
+  delete environment.AGENT_TEAM_LEAD_REQUEST_RESERVE;
   delete environment.CONVERSATION_PINS_ENABLED;
   delete environment.CONVERSATION_PAGING_ENABLED;
   let output = '';
@@ -420,6 +422,7 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
     environment.SUBAGENTS_ENABLED = 'true';
     environment.AGENT_TEAMS_ENABLED = 'true';
     environment.AGENT_TEAM_MAX_TASKS = '12';
+    environment.AGENT_TEAM_LEAD_REQUEST_RESERVE = '2';
     child = start();
     await waitForReady(child, base);
 
@@ -428,6 +431,9 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
     assert.equal(teams.messaging, false);
     assert(teams.limits && typeof teams.limits === 'object' && 'maxTasks' in teams.limits);
     assert.equal(teams.limits.maxTasks, 12);
+    assert('maxNotes' in teams.limits && 'leadRequestReserve' in teams.limits);
+    assert.equal(teams.limits.maxNotes, 128);
+    assert.equal(teams.limits.leadRequestReserve, 2);
 
     await assertMuseCatalog(true);
     const offlineCatalog = await request(base, '/models', headers);
