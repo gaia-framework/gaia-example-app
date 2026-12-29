@@ -51,7 +51,11 @@ const externalToolSchemas = defineFunctionToolSchemas({
 
 function formatToolText(format: () => string): Promise<string> {
   // Format immediately and turn errors from malformed arguments into promise rejections.
-  return new Promise(resolve => resolve(format()));
+  try {
+    return Promise.resolve(format());
+  } catch (error) {
+    return Promise.reject(error);
+  }
 }
 
 export class HelloWorldTool extends BaseTool {
