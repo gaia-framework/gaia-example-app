@@ -43,7 +43,13 @@ function createSmokeServer() {
     return false;
   }
   return http.createServer((req, res) => {
-    if (req.method === "POST" && req.url === "/api/v1/connected-devices/enrollments/redeem") {
+    if (req.method !== "POST") {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+
+    if (req.url === "/api/v1/connected-devices/enrollments/redeem") {
       readJson(req).then(() => {
         res.statusCode = 201;
         res.setHeader("Content-Type", "application/json");
@@ -61,7 +67,7 @@ function createSmokeServer() {
       return;
     }
 
-    if (req.method === "POST" && req.url === "/api/v1/connected-devices/credentials/rotate") {
+    if (req.url === "/api/v1/connected-devices/credentials/rotate") {
       if (!authorize(req, res)) return;
 
       activeDeviceKey = rotatedDeviceKey;
@@ -79,7 +85,7 @@ function createSmokeServer() {
       return;
     }
 
-    if (req.method === "POST" && req.url === "/api/v1/sessions/local-agent") {
+    if (req.url === "/api/v1/sessions/local-agent") {
       if (!authorize(req, res)) return;
 
       req.resume();
@@ -94,7 +100,7 @@ function createSmokeServer() {
       return;
     }
 
-    if (req.method === "POST" && req.url === "/api/v1/sessions/local-agent/verify") {
+    if (req.url === "/api/v1/sessions/local-agent/verify") {
       if (!authorize(req, res)) return;
 
       res.setHeader("Content-Type", "application/json");
@@ -102,7 +108,7 @@ function createSmokeServer() {
       return;
     }
 
-    if (req.method === "POST" && req.url === "/api/v1/connected-devices/media") {
+    if (req.url === "/api/v1/connected-devices/media") {
       if (!authorize(req, res)) return;
 
       req.resume();
