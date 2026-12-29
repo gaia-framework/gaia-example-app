@@ -76,6 +76,14 @@ async function operate(command: 'up' | 'build' | 'init' | 'ps' | 'stop'): Promis
     return;
   }
 
+  ensureImages(args, baseArgs, override);
+  docker([...args, 'up', '-d', '--wait', 'db', 'redis']);
+  docker([...args, 'run', '--rm', '--no-deps', '-T', '-e', 'DATABASE_MIGRATIONS_MODE=auto',
+    '--entrypoint', 'gaia-backend', 'backend', 'migrate']);
+  docker([...args, 'up', '-d', '--wait']);
+}
+
+function ensureImages(args: string[], baseArgs: string[], override: string): void {
   const services = composeServices(args);
   const frontend = services.frontend.image;
   if (!hasLocalImage(frontend)) throw new Error('Load the frontend image and set GAIA_FRONTEND_IMAGE to its tag: ' + frontend);
@@ -86,10 +94,6 @@ async function operate(command: 'up' | 'build' | 'init' | 'ps' | 'stop'): Promis
     }
     docker([...args, 'build', 'backend']);
   }
-  docker([...args, 'up', '-d', '--wait', 'db', 'redis']);
-  docker([...args, 'run', '--rm', '--no-deps', '-T', '-e', 'DATABASE_MIGRATIONS_MODE=auto',
-    '--entrypoint', 'gaia-backend', 'backend', 'migrate']);
-  docker([...args, 'up', '-d', '--wait']);
 }
 
 const command = process.argv[2];

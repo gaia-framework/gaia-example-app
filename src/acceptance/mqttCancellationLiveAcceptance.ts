@@ -199,7 +199,7 @@ async function waitForCommand(
       `/connected-devices/${deviceId}/commands?limit=20`,
     );
     return response.commands.find(predicate);
-  }, value => Boolean(value), 60_000, "device command", pollIntervalMs) as Promise<CommandHistoryItem>;
+  }, Boolean, 60_000, "device command", pollIntervalMs) as Promise<CommandHistoryItem>;
 }
 
 async function listConnectedDeviceMedia(api: CookieSession): Promise<string[]> {

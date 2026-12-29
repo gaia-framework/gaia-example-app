@@ -27,8 +27,8 @@ RUN --mount=type=bind,from=gaia-packages,target=/app/.gaia-packages \
 FROM ${BASE_IMAGE} AS self-hosted
 WORKDIR /app
 ENV NODE_ENV=production
-RUN . /etc/os-release && test "$ID" = debian && test "$VERSION_CODENAME" = bookworm
-RUN groupadd --gid 10001 gaia && useradd --uid 10001 --gid 10001 --create-home gaia \
+RUN . /etc/os-release && test "$ID" = debian && test "$VERSION_CODENAME" = bookworm \
+    && groupadd --gid 10001 gaia && useradd --uid 10001 --gid 10001 --create-home gaia \
     && mkdir -p /app/data /app/logs /app/tmp /var/lib/gaia-voice \
     && chown gaia:gaia /app/data /app/logs /app/tmp /var/lib/gaia-voice
 ENV PATH="/app/node_modules/.bin:${PATH}"

@@ -62,7 +62,7 @@ function fakeHelperSource(): string {
     "const logPath = path.join(path.dirname(fileURLToPath(import.meta.url)), \"commands.jsonl\");",
     "",
     "function write(message) {",
-    "  process.stdout.write(JSON.stringify(message) + \"\\n\");",
+    String.raw`  process.stdout.write(JSON.stringify(message) + "\n");`,
     "}",
     "",
     "write({ type: \"ready\", chip: \"gpiochip-smoke\", outputLines: [17], inputLines: [18] });",
@@ -70,7 +70,7 @@ function fakeHelperSource(): string {
     "const reader = readline.createInterface({ input: process.stdin });",
     "reader.on(\"line\", line => {",
     "  const message = JSON.parse(line);",
-    "  fs.appendFileSync(logPath, JSON.stringify(message) + \"\\n\");",
+    String.raw`  fs.appendFileSync(logPath, JSON.stringify(message) + "\n");`,
     "  write({ id: message.id, ok: true, value: message.command === \"read\" ? true : undefined });",
     "  if (message.command === \"close\") process.exit(0);",
     "});",
@@ -78,7 +78,9 @@ function fakeHelperSource(): string {
   ].join("\n");
 }
 
-main().catch((error) => {
+try {
+  await main();
+} catch (error) {
   console.error(error);
   process.exit(1);
-});
+}

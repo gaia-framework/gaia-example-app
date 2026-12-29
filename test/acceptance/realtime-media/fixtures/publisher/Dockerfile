@@ -1,6 +1,7 @@
 FROM ubuntu:24.04 AS builder
 USER root
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential pkg-config libgstreamer1.0-dev \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential libgstreamer1.0-dev pkg-config \
     && rm -rf /var/lib/apt/lists/*
 COPY synthetic-whip-publisher.c /src/synthetic-whip-publisher.c
 RUN cc -O2 -Wall -Wextra -Werror /src/synthetic-whip-publisher.c -o /usr/local/bin/gaia-synthetic-whip-publisher \
