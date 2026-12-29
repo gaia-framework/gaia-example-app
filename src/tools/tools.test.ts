@@ -22,7 +22,19 @@ import path from "node:path";
 import { createConfigServiceFromFiles, initializeGaiaRuntimeContext } from "@gaia-framework/backend-core";
 import { inventorySchemas } from "./inventory.js";
 import { up as createInventoryTable } from "../migrations/20261125000100_create_example_inventory_items.js";
-import { toolSpec } from "./tools.js";
+import { getNews, HelloWorldTool, toolSpec } from "./tools.js";
+
+test("the greeting handler returns a promise even when reading or formatting the name fails", async () => {
+  const [greeting] = new HelloWorldTool().getFunctions();
+  assert.equal(await greeting.handler({ name: "Ada" }, "user-id"), "Hello, Ada! (from user user-id)");
+  await assert.rejects(greeting.handler(null, "user-id"), TypeError);
+  await assert.rejects(greeting.handler({ name: { toString: "invalid" } }, "user-id"), TypeError);
+});
+
+test("the news tool rejects its promise when the topic cannot be converted to text", async () => {
+  assert.match(await getNews("weather"), /^Here are the latest news articles on weather:/);
+  await assert.rejects(getNews(Object.create(null)), TypeError);
+});
 
 test("an ordinary registered inventory function reads the app table and distinguishes a missing SKU from zero stock", async t => {
   const entry = toolSpec.functions.find(fn => fn.schema.name === "get_inventory_level");

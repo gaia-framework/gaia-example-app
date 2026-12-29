@@ -49,6 +49,11 @@ const externalToolSchemas = defineFunctionToolSchemas({
   approval_required_send_demo_message: approvalRequiredSendDemoMessageSchema,
 });
 
+function formatToolText(format: () => string): Promise<string> {
+  // Format immediately and turn errors from malformed arguments into promise rejections.
+  return new Promise(resolve => resolve(format()));
+}
+
 export class HelloWorldTool extends BaseTool {
   id = "helloWorld";
   description = "Send greeting direct messages to users.";
@@ -63,7 +68,7 @@ export class HelloWorldTool extends BaseTool {
   }
 
   private sayHello(args: any, userId: string) {
-    return Promise.resolve(`Hello, ${args.name}! (from user ${userId})`);
+    return formatToolText(() => `Hello, ${args.name}! (from user ${userId})`);
   }
 }
 
@@ -105,11 +110,10 @@ export const toolSpec: ToolSpec = {
 };
 
 export function getNews(topic: string): Promise<string> {
-  const news = "Here are the latest news articles on " + topic + ":\n\n" +
+  return formatToolText(() => "Here are the latest news articles on " + topic + ":\n\n" +
     "1. Article 1: Lorem ipsum dolor sit amet, consectetur adipiscing elit.\n" +
     "2. Article 2: Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\n" +
-    "3. Article 3: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n";
-  return Promise.resolve(news);
+    "3. Article 3: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n");
 }
 
 export function getJoke(): Promise<string> {
