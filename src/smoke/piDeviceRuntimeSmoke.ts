@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
-import { WebSocketServer } from "ws";
+import { WebSocketServer, type WebSocket } from "ws";
 
 type SmokeAction = {
   id: string;
@@ -30,14 +30,19 @@ const smokeActions: SmokeAction[] = [
   { id: smokeActionIds.servo, action: "servo_set_angle", payload: { channel: 1, angle: 135 } },
 ];
 
-async function main() {
-  const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "gaia-pi-device-runtime-smoke-"));
-  process.env.GAIA_DEVICE_RUNTIME_CONFIG_DIR = configDir;
+const initialDeviceKey = "gdk_smoke1234_pi-smoke-device-secret";
+const rotatedDeviceKey = "gdk_smoke5678_pi-smoke-device-rotated-secret";
+
+function createSmokeServer() {
   let nextSession = 1;
-  const initialDeviceKey = "gdk_smoke1234_pi-smoke-device-secret";
-  const rotatedDeviceKey = "gdk_smoke5678_pi-smoke-device-rotated-secret";
   let activeDeviceKey = initialDeviceKey;
-  const server = http.createServer((req, res) => {
+  function authorize(req: http.IncomingMessage, res: http.ServerResponse) {
+    if (req.headers.authorization === `Bearer ${activeDeviceKey}`) return true;
+    res.statusCode = 401;
+    res.end();
+    return false;
+  }
+  return http.createServer((req, res) => {
     if (req.method === "POST" && req.url === "/api/v1/connected-devices/enrollments/redeem") {
       readJson(req).then(() => {
         res.statusCode = 201;
@@ -57,11 +62,7 @@ async function main() {
     }
 
     if (req.method === "POST" && req.url === "/api/v1/connected-devices/credentials/rotate") {
-      if (req.headers.authorization !== `Bearer ${activeDeviceKey}`) {
-        res.statusCode = 401;
-        res.end();
-        return;
-      }
+      if (!authorize(req, res)) return;
 
       activeDeviceKey = rotatedDeviceKey;
       req.resume();
@@ -79,11 +80,7 @@ async function main() {
     }
 
     if (req.method === "POST" && req.url === "/api/v1/sessions/local-agent") {
-      if (req.headers.authorization !== `Bearer ${activeDeviceKey}`) {
-        res.statusCode = 401;
-        res.end();
-        return;
-      }
+      if (!authorize(req, res)) return;
 
       req.resume();
       req.on("end", () => {
@@ -98,11 +95,7 @@ async function main() {
     }
 
     if (req.method === "POST" && req.url === "/api/v1/sessions/local-agent/verify") {
-      if (req.headers.authorization !== `Bearer ${activeDeviceKey}`) {
-        res.statusCode = 401;
-        res.end();
-        return;
-      }
+      if (!authorize(req, res)) return;
 
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify({ access_token: "pi-smoke-scoped-token" }));
@@ -110,11 +103,7 @@ async function main() {
     }
 
     if (req.method === "POST" && req.url === "/api/v1/connected-devices/media") {
-      if (req.headers.authorization !== `Bearer ${activeDeviceKey}`) {
-        res.statusCode = 401;
-        res.end();
-        return;
-      }
+      if (!authorize(req, res)) return;
 
       req.resume();
       req.on("end", () => {
@@ -133,6 +122,12 @@ async function main() {
     res.statusCode = 404;
     res.end();
   });
+}
+
+async function main() {
+  const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "gaia-pi-device-runtime-smoke-"));
+  process.env.GAIA_DEVICE_RUNTIME_CONFIG_DIR = configDir;
+  const server = createSmokeServer();
   const wss = new WebSocketServer({ server, path: "/local-agent" });
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -203,6 +198,9 @@ async function main() {
   }
   console.log("Pi device runtime credential rotation smoke step passed");
 
+  function receivedAllEvents() {
+    return responses.size === smokeActions.length && hasMotionEvents(deviceEvents) && hasCameraSnapshotEvent(deviceEvents);
+  }
   let helloPayload: any;
   const done = withTimeout(new Promise<void>((resolve, reject) => {
     wss.once("connection", (socket) => {
@@ -238,9 +236,7 @@ async function main() {
             },
           }));
 
-          smokeActions.forEach((action, index) => {
-            setTimeout(() => socket.send(JSON.stringify(action)), 25 * (index + 1));
-          });
+          scheduleActions(socket);
           return;
         }
 
@@ -289,7 +285,7 @@ async function main() {
               payload: { sourceEventId: parsed.sourceEventId, status: "accepted" },
             }));
           }
-          if (responses.size === smokeActions.length && hasMotionEvents(deviceEvents) && hasCameraSnapshotEvent(deviceEvents)) {
+          if (receivedAllEvents()) {
             resolve();
           }
           return;
@@ -300,7 +296,7 @@ async function main() {
         }
 
         responses.set(parsed.id, parsed);
-        if (responses.size === smokeActions.length && hasMotionEvents(deviceEvents) && hasCameraSnapshotEvent(deviceEvents)) {
+        if (receivedAllEvents()) {
           resolve();
         }
       });
@@ -352,6 +348,34 @@ async function main() {
   await new Promise(resolve => setTimeout(resolve, 100));
   console.log("Pi device runtime action smoke step passed");
 
+  verifyHello(helloPayload);
+  verifyDeviceEvents(deviceEvents);
+  if (!runtimeStdout.includes("motion detected, light on") || !runtimeStdout.includes("motion cleared, light off scheduled in 25ms")) {
+    throw new Error(`Pi device runtime did not run the motion-light automation. stdout=${runtimeStdout} stderr=${runtimeStderr}`);
+  }
+
+  assertSuccess(smokeActionIds.lightsOn, responses, (payload) => payload.zone === "bench" && payload.on === true);
+  assertSuccess(smokeActionIds.arduinoLedOn, responses, (payload) => payload.on === true && payload.source === "fake-arduino-led");
+  assertSuccess(smokeActionIds.temperature, responses, (payload) => payload.sensorId === "bench" && payload.celsius === 22.4);
+  assertSuccess(smokeActionIds.motion, responses, (payload) => payload.sensorId === "pir" && typeof payload.motion === "boolean");
+  assertSuccess(smokeActionIds.camera, responses, (payload) => payload.mediaId === "pi-smoke-media" && payload.uploaded === true);
+  assertSuccess(smokeActionIds.servo, responses, (payload) => payload.channel === 1 && payload.angle === 135);
+
+  runtimeProcess.kill("SIGTERM");
+  for (const client of wss.clients) client.terminate();
+  wss.close();
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+
+  console.log("Pi device runtime smoke test passed");
+}
+
+function scheduleActions(socket: WebSocket) {
+  smokeActions.forEach((action, index) => {
+    setTimeout(() => socket.send(JSON.stringify(action)), 25 * (index + 1));
+  });
+}
+
+function verifyHello(helloPayload: any) {
   if (!helloPayload?.supportedActions?.includes("lights_turn_on")
     || !helloPayload?.supportedActions?.includes("sensor_read_temperature")
     || !helloPayload?.supportedActions?.includes("sensor_read_motion")
@@ -452,6 +476,9 @@ async function main() {
   )) {
     throw new Error(`Pi device runtime hello did not advertise motion eventDescriptors: ${JSON.stringify(helloPayload)}`);
   }
+}
+
+function verifyDeviceEvents(deviceEvents: any[]) {
   if (!deviceEvents.some(event =>
     event.event === "sensor.temperature.reading"
     && event.payload?.celsius === 22.4
@@ -469,23 +496,6 @@ async function main() {
   )) {
     throw new Error(`Pi device runtime did not emit the expected camera snapshot event: ${JSON.stringify(deviceEvents)}`);
   }
-  if (!runtimeStdout.includes("motion detected, light on") || !runtimeStdout.includes("motion cleared, light off scheduled in 25ms")) {
-    throw new Error(`Pi device runtime did not run the motion-light automation. stdout=${runtimeStdout} stderr=${runtimeStderr}`);
-  }
-
-  assertSuccess(smokeActionIds.lightsOn, responses, (payload) => payload.zone === "bench" && payload.on === true);
-  assertSuccess(smokeActionIds.arduinoLedOn, responses, (payload) => payload.on === true && payload.source === "fake-arduino-led");
-  assertSuccess(smokeActionIds.temperature, responses, (payload) => payload.sensorId === "bench" && payload.celsius === 22.4);
-  assertSuccess(smokeActionIds.motion, responses, (payload) => payload.sensorId === "pir" && typeof payload.motion === "boolean");
-  assertSuccess(smokeActionIds.camera, responses, (payload) => payload.mediaId === "pi-smoke-media" && payload.uploaded === true);
-  assertSuccess(smokeActionIds.servo, responses, (payload) => payload.channel === 1 && payload.angle === 135);
-
-  runtimeProcess.kill("SIGTERM");
-  for (const client of wss.clients) client.terminate();
-  wss.close();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
-
-  console.log("Pi device runtime smoke test passed");
 }
 
 async function readJson(req: http.IncomingMessage): Promise<unknown> {
@@ -576,7 +586,9 @@ function hasCameraSnapshotEvent(events: any[]): boolean {
   );
 }
 
-main().catch((error) => {
+try {
+  await main();
+} catch (error) {
   console.error(error);
   process.exit(1);
-});
+}

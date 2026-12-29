@@ -62,7 +62,7 @@ export class HelloWorldTool extends BaseTool {
     ];
   }
 
-  private async sayHello(args: any, userId: string) {
+  private sayHello(args: any, userId: string) {
     return Promise.resolve(`Hello, ${args.name}! (from user ${userId})`);
   }
 }
@@ -104,7 +104,7 @@ export const toolSpec: ToolSpec = {
   ]
 };
 
-export async function getNews(topic: string): Promise<string> {
+export function getNews(topic: string): Promise<string> {
   const news = "Here are the latest news articles on " + topic + ":\n\n" +
     "1. Article 1: Lorem ipsum dolor sit amet, consectetur adipiscing elit.\n" +
     "2. Article 2: Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\n" +
@@ -112,7 +112,7 @@ export async function getNews(topic: string): Promise<string> {
   return Promise.resolve(news);
 }
 
-export async function getJoke(): Promise<string> {
+export function getJoke(): Promise<string> {
   const joke = "Why did the scarecrow win an award? Because he was outstanding in his field!";
   return Promise.resolve(joke);
 }

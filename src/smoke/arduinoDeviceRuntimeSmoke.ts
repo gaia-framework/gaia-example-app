@@ -235,7 +235,9 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: (
   }
 }
 
-main().catch(error => {
+try {
+  await main();
+} catch (error) {
   console.error(error);
   process.exit(1);
-});
+}

@@ -246,7 +246,12 @@ async function pauseForAcceptancePhase(phase: string, signal: AbortSignal): Prom
   await poll(
     async () => {
       signal.throwIfAborted();
-      return access(continuePath).then(() => true).catch(() => false);
+      try {
+        await access(continuePath);
+        return true;
+      } catch {
+        return false;
+      }
     },
     ready => ready,
     180_000,

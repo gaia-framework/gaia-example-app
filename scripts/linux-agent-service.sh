@@ -9,7 +9,8 @@ fi
 shift
 
 instance="default"
-identity="desktop_user"
+readonly desktop_identity="desktop_user"
+identity="$desktop_identity"
 service_user="gaia-agent"
 app_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 config_path=""
@@ -32,12 +33,12 @@ done
   exit 2
 }
 case "${identity}" in
-  desktop_user|dedicated_user|privileged) ;;
+  "$desktop_identity"|dedicated_user|privileged) ;;
   *) echo "Identity must be desktop_user, dedicated_user, or privileged." >&2; exit 2 ;;
 esac
 
 if [[ -z "${config_path}" ]]; then
-  if [[ "${identity}" == "desktop_user" ]]; then
+  if [[ "${identity}" == "$desktop_identity" ]]; then
     config_path="${HOME}/.config/gaia/linux-agent/${instance}.json"
   else
     config_path="/etc/gaia/linux-agent/${instance}.json"
@@ -65,7 +66,7 @@ prepare_runtime_paths() {
 }
 
 require_root_for_system_service() {
-  if [[ "${identity}" != "desktop_user" && "$(id -u)" -ne 0 ]]; then
+  if [[ "${identity}" != "$desktop_identity" && "$(id -u)" -ne 0 ]]; then
     echo "${identity} service management must run as root." >&2
     exit 1
   fi
@@ -87,7 +88,7 @@ validate_runtime() {
     echo "Policy executionIdentity is ${policy_identity:-missing}, not ${identity}." >&2
     exit 1
   }
-  if [[ "${identity}" == "desktop_user" ]]; then
+  if [[ "${identity}" == "$desktop_identity" ]]; then
     "${node_bin}" "${runtime_entry}" validate --runtime linux --instance "${instance}" --config "${config_path}"
     return
   fi
@@ -175,7 +176,7 @@ write_system_service() {
 
 install_service() {
   prepare_runtime_paths
-  if [[ "${identity}" == "desktop_user" ]]; then
+  if [[ "${identity}" == "$desktop_identity" ]]; then
     chmod 600 "${config_path}"
     validate_runtime
     local unit_dir="${HOME}/.config/systemd/user"
@@ -204,7 +205,7 @@ install_service() {
 }
 
 uninstall_service() {
-  if [[ "${identity}" == "desktop_user" ]]; then
+  if [[ "${identity}" == "$desktop_identity" ]]; then
     systemctl --user disable --now "${service_name}.service" 2>/dev/null || true
     rm -f "${HOME}/.config/systemd/user/${service_name}.service"
     systemctl --user daemon-reload
@@ -218,7 +219,7 @@ uninstall_service() {
 }
 
 status_service() {
-  if [[ "${identity}" == "desktop_user" ]]; then
+  if [[ "${identity}" == "$desktop_identity" ]]; then
     systemctl --user status "${service_name}.service" --no-pager
   else
     require_root_for_system_service
