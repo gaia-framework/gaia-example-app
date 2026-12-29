@@ -394,11 +394,13 @@ type LinuxAcceptanceOperation =
   | "timeout"
   | "write";
 
+const LINUX_DEVICE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
 function routeLinuxAcceptancePrompt(prompt: string): RoutedPrompt | null {
   if (!prompt.startsWith(LINUX_ACCEPTANCE_PROMPT_PREFIX)) return null;
 
-  const match = /^linux acceptance (cwd|environment|output|parallel|root-read|shell|timeout|write)(?: device=([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}))?$/.exec(prompt);
-  if (!match) {
+  const match = /^linux acceptance (cwd|environment|output|parallel|root-read|shell|timeout|write)(?: device=(\S{36}))?$/.exec(prompt);
+  if (!match || (match[2] !== undefined && !LINUX_DEVICE_ID.test(match[2]))) {
     return {
       kind: "text",
       text: "Use: linux acceptance <cwd|environment|output|parallel|root-read|shell|timeout|write> [device=<uuid>].",

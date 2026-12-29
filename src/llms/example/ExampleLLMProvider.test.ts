@@ -306,14 +306,24 @@ test("Linux acceptance mixed batches preserve safe-before-gated ordering", async
 test("malformed Linux acceptance prompts never reach the tool coordinator", async () => {
   const coordinator = new FakeCoordinator([]);
   const provider = new ExampleLLMProvider(coordinator);
-  const events = await collect(provider.getResponseEvents(optionsFor(
-    "linux acceptance shell device=not-a-device",
-  )));
+  const validId = "af6d0e42-d55a-4b6e-8294-469cbe625fba";
+  for (const target of [
+    "",
+    "not-a-device",
+    validId.replace("-4b6e-", "-6b6e-"),
+    validId.replace("-8294-", "-7294-"),
+    `${validId} device=${validId}`,
+  ]) {
+    const events = await collect(provider.getResponseEvents(optionsFor(
+      `linux acceptance shell device=${target}`,
+      { tools: [{ name: "local_agent_execute_shell_command" }] },
+    )));
 
-  assert.equal(coordinator.executeInputs.length, 0);
-  assert.equal(terminalText(events), (
-    "Use: linux acceptance <cwd|environment|output|parallel|root-read|shell|timeout|write> [device=<uuid>]."
-  ));
+    assert.equal(coordinator.executeInputs.length, 0);
+    assert.equal(terminalText(events), (
+      "Use: linux acceptance <cwd|environment|output|parallel|root-read|shell|timeout|write> [device=<uuid>]."
+    ));
+  }
 });
 
 test("missing deterministic demo tools return an actionable terminal response before execution", async () => {
