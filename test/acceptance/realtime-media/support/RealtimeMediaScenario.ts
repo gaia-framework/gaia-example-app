@@ -3,11 +3,20 @@ import { access, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { DeviceRuntimeMqttCredential, LocalAgentService } from "@gaia-framework/local-agent";
-import { DockerSyntheticWhipPublisher } from "./DockerSyntheticWhipPublisher.js";
 import { startPiRuntime } from "@gaia-framework/raspberry-pi-runtime";
 import { VirtualPiCamera, VirtualPiHardware } from "@gaia-framework/raspberry-pi-runtime/testing";
 import { prepareAcceptanceMqttEnrollment, type AcceptanceMqttProvider } from "../../../../src/acceptance/mqttAcceptanceCredentials.js";
 import { stripTrailingSlash } from "../../../../src/acceptance/acceptanceUrls.js";
+
+import { DockerSyntheticWhipPublisher } from "./DockerSyntheticWhipPublisher.js";
+import {
+  assertDeviceMediaListed,
+  trackRecording,
+  trackSnapshot,
+  type MediaItem,
+  type RecordingView,
+  type SnapshotView,
+} from "./RealtimeMediaAssertions.js";
 
 const apiBase = stripTrailingSlash(process.env.GAIA_ACCEPTANCE_API_BASE ?? "http://127.0.0.1:3201/api/v1");
 const origin = process.env.GAIA_ACCEPTANCE_ORIGIN ?? "http://127.0.0.1:3200";
@@ -15,10 +24,8 @@ const transport = resolveTransport();
 
 interface RedeemedDevice { deviceId: string; deviceKey: string; mqtt?: DeviceRuntimeMqttCredential }
 interface SessionView { id: string; state: string; deviceId: string }
-interface RecordingView { id: string; state: string; mediaId?: string | null; failureCode?: string | null }
 interface AnalysisView { id: string; state: string; runId?: string | null; failureCode?: string | null }
 interface ViewerGrant { websocketUrl: string; token: string; expiresAt: string }
-interface MediaItem { id: string; mimeType?: string; fileSize?: number; origin?: string }
 
 export async function runRealtimeMediaScenario(signal: AbortSignal, interruptPublisher: boolean): Promise<void> {
   signal.throwIfAborted();
@@ -158,25 +165,13 @@ export async function runRealtimeMediaScenario(signal: AbortSignal, interruptPub
       recoveredTransientRecording = true;
     }
     const allowInterruptedFailure = process.env.GAIA_ACCEPTANCE_ALLOW_INTERRUPTED_RECORDING_FAILURE === "true";
-    if (allowInterruptedFailure && readyRecording.state === "failed") {
-      assert.ok(!readyRecording.mediaId, "Failed interrupted recording unexpectedly published Media");
-    } else {
-      assert.equal(
-        readyRecording.state,
-        "ready",
-        readyRecording.failureCode ?? "Recording did not finalize successfully",
-      );
-      assert.ok(readyRecording.mediaId, "Recording did not publish Media");
-      mediaIds.add(readyRecording.mediaId!);
-    }
+    trackRecording(readyRecording, allowInterruptedFailure, mediaIds);
 
-    const snapshot = await api.request<{ mediaId: string; mimeType: string; fileSize: number; width: number; height: number }>(
+    const snapshot = await api.request<SnapshotView>(
       `/realtime-media/sessions/${session.id}/snapshots`,
       { method: "POST" },
     );
-    assert.equal(snapshot.mimeType, "image/jpeg");
-    assert.ok(snapshot.fileSize > 0 && snapshot.width > 0 && snapshot.height > 0);
-    mediaIds.add(snapshot.mediaId);
+    trackSnapshot(snapshot, mediaIds);
 
     let terminalAnalysis: AnalysisView | undefined;
     if (process.env.GAIA_ACCEPTANCE_SKIP_VISION !== "true") {
@@ -195,10 +190,7 @@ export async function runRealtimeMediaScenario(signal: AbortSignal, interruptPub
     }
 
     const media = await api.request<{ items: MediaItem[] }>("/media?limit=100&origin=connected_device&sort=newest");
-    if (readyRecording.mediaId) {
-      assert.ok(media.items.some(item => item.id === readyRecording.mediaId && item.origin === "connected_device"));
-    }
-    assert.ok(media.items.some(item => item.id === snapshot.mediaId && item.origin === "connected_device"));
+    assertDeviceMediaListed(media.items, readyRecording, snapshot);
 
     await api.request(`/realtime-media/sessions/${session.id}/stop`, { method: "POST" });
     await poll(() => api.request<SessionView>(`/realtime-media/sessions/${session.id}`), value => value.state === "stopped", 30_000, "session stop acknowledgment");
