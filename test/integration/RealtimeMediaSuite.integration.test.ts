@@ -33,6 +33,58 @@ test("the synthetic WHIP publisher requires HTTPS unless explicitly configured f
   }
 });
 
+const assertionsUrl = new URL("./support/RealtimeMediaAssertions.js", pathToFileURL(suitePath));
+
+test("only an explicitly allowed interrupted recording can fail without publishing media", async () => {
+  const { trackRecording } = await import(assertionsUrl.href);
+  const mediaIds = new Set<string>();
+  const failed = { id: "recording", state: "failed", failureCode: "provider_egress_failed" };
+
+  assert.throws(() => trackRecording(failed, false, mediaIds), /provider_egress_failed/);
+  assert.throws(() => trackRecording({ ...failed, mediaId: "unexpected" }, true, mediaIds), /unexpectedly published/);
+  assert.throws(() => trackRecording({ id: "recording", state: "ready" }, true, mediaIds), /did not publish/);
+  trackRecording(failed, true, mediaIds);
+  assert.equal(mediaIds.size, 0);
+});
+
+test("recording and snapshot checks track cleanup in order and require both device media entries", async () => {
+  const { trackRecording, trackSnapshot, assertDeviceMediaListed } = await import(assertionsUrl.href);
+  const mediaIds = new Set<string>();
+  const recording = { id: "recording", state: "ready", mediaId: "clip" };
+  trackRecording(recording, false, mediaIds);
+  const snapshot = { mediaId: "still", mimeType: "image/jpeg", fileSize: 1200, width: 1280, height: 720 };
+  for (const invalid of [{ mimeType: "image/png" }, { fileSize: 0 }, { width: 0 }, { height: 0 }]) {
+    assert.throws(() => trackSnapshot({ ...snapshot, ...invalid }, mediaIds), assert.AssertionError);
+  }
+  assert.deepEqual([...mediaIds], ["clip"]);
+  trackSnapshot(snapshot, mediaIds);
+  assert.deepEqual([...mediaIds], ["clip", "still"]);
+
+  const clip = { id: "clip", origin: "connected_device" };
+  const still = { id: "still", origin: "connected_device" };
+  assert.throws(() => assertDeviceMediaListed([clip], recording, snapshot), /Snapshot is missing/);
+  assert.throws(() => assertDeviceMediaListed([still, { ...clip, origin: "upload" }], recording, snapshot), /Recording is missing/);
+  assertDeviceMediaListed([still, clip], recording, snapshot);
+});
+
+test("allowing interruption keeps the snapshot mandatory and still tracks any successful recording", async () => {
+  const { trackRecording, trackSnapshot, assertDeviceMediaListed } = await import(assertionsUrl.href);
+  const mediaIds = new Set<string>();
+  const failed = { id: "recording", state: "failed", mediaId: null };
+  const snapshot = { mediaId: "still", mimeType: "image/jpeg", fileSize: 1200, width: 1280, height: 720 };
+  trackRecording(failed, true, mediaIds);
+  trackSnapshot(snapshot, mediaIds);
+  assert.deepEqual([...mediaIds], ["still"]);
+  assert.throws(() => assertDeviceMediaListed([], failed, snapshot), /Snapshot is missing/);
+  const items = [{ id: "still", origin: "connected_device" }];
+  assertDeviceMediaListed(items, failed, snapshot);
+
+  const successful = { id: "retry", state: "ready", mediaId: "clip" };
+  trackRecording(successful, true, mediaIds);
+  assert.ok(mediaIds.has("clip"));
+  assert.throws(() => assertDeviceMediaListed(items, successful, snapshot), /Recording is missing/);
+});
+
 let directory: string;
 let hookPath: string;
 
