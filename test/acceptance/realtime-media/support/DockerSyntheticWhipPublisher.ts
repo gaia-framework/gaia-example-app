@@ -84,37 +84,45 @@ export class DockerSyntheticWhipPublisher implements RealtimeMediaRuntimeSource 
     const abort = () => { void stop(); };
     signal.addEventListener("abort", abort, { once: true });
 
+    const isStopping = () => stopping || signal.aborted;
+    const terminalState = (): RealtimeMediaPublisherCloseResult | undefined => {
+      if (isStopping()) return { state: "stopped" };
+      if (!Number.isFinite(leaseExpiresAt) || leaseExpiresAt <= Date.now()) {
+        return { state: "expired", reason: "publisher_lease_expired" };
+      }
+      return undefined;
+    };
+    const notify = (state: "live" | "reconnecting", reason?: string) => {
+      this.observeState(state);
+      for (const listener of listeners) {
+        if (state === "live") listener(state);
+        else listener(state, reason ?? "publisher_interrupted");
+      }
+    };
+
     const run = async (): Promise<RealtimeMediaPublisherCloseResult> => {
       while (active) {
         const result = await active.closed;
         await this.removeOwnedContainer(active.containerName);
-        if (this.activeContainerName === active.containerName) {
-          this.activeContainerName = undefined;
-          this.activeClient = undefined;
-        }
+        this.clearActiveContainer(active.containerName);
         active = undefined;
-        if (stopping || signal.aborted) return { state: "stopped" };
-        if (!Number.isFinite(leaseExpiresAt) || leaseExpiresAt <= Date.now()) {
-          return { state: "expired", reason: "publisher_lease_expired" };
-        }
-        this.observeState("reconnecting");
-        for (const listener of listeners) listener("reconnecting", result.reason ?? "publisher_interrupted");
-        while (!active && !stopping && !signal.aborted) {
+        const closedState = terminalState();
+        if (closedState) return closedState;
+
+        notify("reconnecting", result.reason);
+        while (!active && !isStopping()) {
           await abortableDelay(reconnectDelayMs, lifecycle.signal);
-          if (stopping || signal.aborted) return { state: "stopped" };
-          if (!Number.isFinite(leaseExpiresAt) || leaseExpiresAt <= Date.now()) {
-            return { state: "expired", reason: "publisher_lease_expired" };
-          }
+          const delayedState = terminalState();
+          if (delayedState) return delayedState;
           try {
             active = await this.startContainer(request);
-            if (stopping || signal.aborted) {
+            if (isStopping()) {
               await this.removeOwnedContainer(active.containerName);
               active.child.kill("SIGTERM");
               break;
             }
             reconnectDelayMs = ACCEPTANCE_RECONNECT_DELAY_MS;
-            this.observeState("live");
-            for (const listener of listeners) listener("live");
+            notify("live");
           } catch {
             reconnectDelayMs = Math.min(15_000, reconnectDelayMs * 2);
           }
@@ -181,6 +189,12 @@ export class DockerSyntheticWhipPublisher implements RealtimeMediaRuntimeSource 
     this.activeClient = child;
     child.stdin.end(`${request.grant.endpoint}\n${request.grant.bearerToken}\n`);
     return { containerName, closed, child };
+  }
+
+  private clearActiveContainer(containerName: string): void {
+    if (this.activeContainerName !== containerName) return;
+    this.activeContainerName = undefined;
+    this.activeClient = undefined;
   }
 
   private async removeOwnedContainer(containerName: string): Promise<void> {

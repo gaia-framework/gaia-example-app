@@ -61,8 +61,8 @@ const commandContext: RunContextAdapter<string> = {
   async countTokens(input) {
     return input.reduce((size, prompt) => size + Buffer.byteLength(prompt, "utf8"), 0);
   },
-  async compact() {
-    throw new Error("The demo command is indivisible. Shorten the prompt and try again.");
+  compact() {
+    return Promise.reject(new Error("The demo command is indivisible. Shorten the prompt and try again."));
   },
 };
 
@@ -97,19 +97,19 @@ export class ExampleLLMProvider implements LLMProvider {
     return false;
   }
 
-  async getModels(): Promise<LLMInfo[]> {
-    return [{
+  getModels(): Promise<LLMInfo[]> {
+    return Promise.resolve([{
       id: EXAMPLE_PROVIDER_MODEL,
       providerModel: "approval-demo",
       displayName: "Approval Demo Provider",
       provider: this.id,
       type: "llm",
       supportsTools: true,
-    }];
+    }]);
   }
 
-  async isValidModel(model: string): Promise<boolean> {
-    return model === EXAMPLE_PROVIDER_MODEL;
+  isValidModel(model: string): Promise<boolean> {
+    return Promise.resolve(model === EXAMPLE_PROVIDER_MODEL);
   }
 
   private async *runProviderTurn(
@@ -143,12 +143,12 @@ export class ExampleLLMProvider implements LLMProvider {
       throw new TypeError("Approval-aware tool execution requires a GAIA Run context.");
     }
 
-    const initialContinuation = initialRoute?.kind === "tools"
+    const initialContinuation = initialRoute
       ? createContinuation(options.runId, initialRoute.preToolText)
       : null;
     let sequence = 1;
 
-    if (initialRoute?.kind === "tools") {
+    if (initialRoute) {
       const missingTools = getMissingSelectedTools(initialRoute.calls, options.tools ?? []);
       if (missingTools.length > 0) {
         yield* emitTerminalText(
@@ -160,25 +160,9 @@ export class ExampleLLMProvider implements LLMProvider {
       }
     }
 
+    const calls = initialRoute?.calls ?? [];
     if (initialContinuation) {
-      if (streamText) {
-        yield {
-          event: "message.delta",
-          type: "message.delta",
-          contentItemId: initialContinuation.preToolDisplay.contentItemId,
-          delta: initialContinuation.preToolDisplay.text,
-          sequence_number: sequence++,
-        };
-      }
-      yield intermediateTextEvent(options, initialContinuation, sequence++);
-      for (const call of initialRoute?.kind === "tools" ? initialRoute.calls : []) {
-        yield {
-          event: "tool_call",
-          type: "tool_call",
-          tool_name: call.toolName,
-          sequence_number: sequence++,
-        };
-      }
+      sequence = yield* emitInitialToolEvents(options, initialContinuation, calls, streamText);
     }
 
     const source = options.approvalResumeCheckpoint
@@ -195,52 +179,89 @@ export class ExampleLLMProvider implements LLMProvider {
           model: options.model,
           baseMessageCount: options.messages.length,
           selectedTools: options.tools ?? [],
-          calls: initialRoute?.kind === "tools" ? initialRoute.calls : [],
+          calls,
           continuation: requireContinuation(initialContinuation),
           context: options.toolExecutionContext,
           abortSignal: options.abortSignal,
         });
 
-    const toolInvocations = new Map<string, ContentItem>();
-    for await (const event of source) {
-      throwIfAborted(options.abortSignal);
-      if (event.kind === "tool_invocation") {
-        toolInvocations.set(event.toolInvocation.toolInvocationId, event.toolInvocation);
-        yield {
-          event: "message.tool_invocation.updated",
-          type: "message.tool_invocation.updated",
-          toolInvocation: event.toolInvocation,
-          sequence_number: sequence++,
-        };
-        continue;
-      }
-      if (event.kind === "approval_required") {
-        yield { ...event.event, sequence_number: sequence++ };
-        return;
-      }
+    yield* emitToolResults(options, source, streamText, sequence);
+  }
+}
 
-      const finalText = formatOutcomes(event.outcomes);
-      if (streamText) {
-        yield {
-          event: "message.delta",
-          type: "message.delta",
-          contentItemId: FINAL_CONTENT_ITEM_ID,
-          delta: finalText,
-          sequence_number: sequence++,
-        };
-      }
-      yield completedMessage(
-        options,
-        event.continuation,
-        [...toolInvocations.values()],
-        finalText,
-        sequence++,
-      );
+async function* emitToolResults(
+  options: LLMResponseOptions,
+  source: ReturnType<ApprovalAwareToolCallCoordinator<ExampleProviderContinuation>["execute"]>,
+  streamText: boolean,
+  sequence: number,
+): AsyncGenerator<LLMExecutionEvent> {
+  const toolInvocations = new Map<string, ContentItem>();
+  for await (const event of source) {
+    throwIfAborted(options.abortSignal);
+    if (event.kind === "tool_invocation") {
+      toolInvocations.set(event.toolInvocation.toolInvocationId, event.toolInvocation);
+      yield {
+        event: "message.tool_invocation.updated",
+        type: "message.tool_invocation.updated",
+        toolInvocation: event.toolInvocation,
+        sequence_number: sequence++,
+      };
+      continue;
+    }
+    if (event.kind === "approval_required") {
+      yield { ...event.event, sequence_number: sequence++ };
       return;
     }
 
-    throw new Error("Example provider tool coordinator ended without a terminal event.");
+    const finalText = formatOutcomes(event.outcomes);
+    if (streamText) {
+      yield {
+        event: "message.delta",
+        type: "message.delta",
+        contentItemId: FINAL_CONTENT_ITEM_ID,
+        delta: finalText,
+        sequence_number: sequence++,
+      };
+    }
+    yield completedMessage(
+      options,
+      event.continuation,
+      [...toolInvocations.values()],
+      finalText,
+      sequence++,
+    );
+    return;
   }
+
+  throw new Error("Example provider tool coordinator ended without a terminal event.");
+}
+
+function* emitInitialToolEvents(
+  options: LLMResponseOptions,
+  initialContinuation: ExampleProviderContinuation,
+  calls: readonly ProviderToolCall[],
+  streamText: boolean,
+): Generator<LLMExecutionEvent, number> {
+  let sequence = 1;
+  if (streamText) {
+    yield {
+      event: "message.delta",
+      type: "message.delta",
+      contentItemId: initialContinuation.preToolDisplay.contentItemId,
+      delta: initialContinuation.preToolDisplay.text,
+      sequence_number: sequence++,
+    };
+  }
+  yield intermediateTextEvent(options, initialContinuation, sequence++);
+  for (const call of calls) {
+    yield {
+      event: "tool_call",
+      type: "tool_call",
+      tool_name: call.toolName,
+      sequence_number: sequence++,
+    };
+  }
+  return sequence;
 }
 
 type RoutedPrompt =
@@ -373,11 +394,13 @@ type LinuxAcceptanceOperation =
   | "timeout"
   | "write";
 
+const LINUX_DEVICE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
 function routeLinuxAcceptancePrompt(prompt: string): RoutedPrompt | null {
   if (!prompt.startsWith(LINUX_ACCEPTANCE_PROMPT_PREFIX)) return null;
 
-  const match = /^linux acceptance (cwd|environment|output|parallel|root-read|shell|timeout|write)(?: device=([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}))?$/.exec(prompt);
-  if (!match) {
+  const match = /^linux acceptance (cwd|environment|output|parallel|root-read|shell|timeout|write)(?: device=(\S{36}))?$/.exec(prompt);
+  if (!match || (match[2] !== undefined && !LINUX_DEVICE_ID.test(match[2]))) {
     return {
       kind: "text",
       text: "Use: linux acceptance <cwd|environment|output|parallel|root-read|shell|timeout|write> [device=<uuid>].",
@@ -428,7 +451,7 @@ function routeLinuxAcceptancePrompt(prompt: string): RoutedPrompt | null {
       calls: [
         call("linux-parallel-cwd", "local_agent_get_current_working_directory", {}),
         call("linux-parallel-shell", "local_agent_execute_shell_command", {
-          command: "printf 'parallel-approved-once\\n' >> approval-parallel.log",
+          command: String.raw`printf 'parallel-approved-once\n' >> approval-parallel.log`,
         }),
       ],
     },
@@ -441,7 +464,7 @@ function routeLinuxAcceptancePrompt(prompt: string): RoutedPrompt | null {
       kind: "tools",
       preToolText: "I will request approval for one deterministic Linux shell action.",
       calls: [call("linux-shell", "local_agent_execute_shell_command", {
-        command: "printf 'approved-once\\n' >> approval-shell.log",
+        command: String.raw`printf 'approved-once\n' >> approval-shell.log`,
       })],
     },
     timeout: {
@@ -573,11 +596,11 @@ function intermediateTextEvent(
   };
 }
 
-async function* emitTerminalText(
+function* emitTerminalText(
   options: LLMResponseOptions,
   text: string,
   streamText: boolean,
-): AsyncGenerator<LLMExecutionEvent> {
+): Generator<LLMExecutionEvent> {
   if (streamText) {
     yield {
       event: "message.delta",

@@ -46,93 +46,94 @@ async function main(): Promise<void> {
 
   await verifyDevices();
 
-  const scenarios: ScenarioResult[] = [];
-  scenarios.push(await runTerminalScenario({
-    name: "explicit safe targeting",
-    prompt: `linux acceptance cwd device=${desktopDeviceId}`,
-    tools: ["local_agent_get_current_working_directory"],
-    expectedStatus: "completed",
-    expectedFailedToolCalls: 0,
-  }));
-  scenarios.push(await runTerminalScenario({
-    name: "ambiguous target rejection",
-    prompt: "linux acceptance cwd",
-    tools: ["local_agent_get_current_working_directory"],
-    expectedStatus: "completed",
-    expectedFailedToolCalls: 1,
-  }));
-  scenarios.push(await runApprovalScenario({
-    name: "rejected file mutation",
-    prompt: `linux acceptance write device=${desktopDeviceId}`,
-    tools: ["local_agent_write_file"],
-    decision: "reject",
-  }));
-  scenarios.push(await runApprovalScenario({
-    name: "approved shell mutation",
-    prompt: `linux acceptance shell device=${desktopDeviceId}`,
-    tools: ["local_agent_execute_shell_command"],
-    decision: "approve",
-    expectedFailedToolCalls: 0,
-  }));
-  scenarios.push(await runApprovalScenario({
-    name: "mixed safe and gated batch",
-    prompt: `linux acceptance parallel device=${desktopDeviceId}`,
-    tools: [
-      "local_agent_get_current_working_directory",
-      "local_agent_execute_shell_command",
-    ],
-    decision: "approve",
-    expectedCompletedBeforeApproval: 1,
-    expectedFailedToolCalls: 0,
-  }));
-  scenarios.push(await runTerminalScenario({
-    name: "privileged root-only fixture",
-    prompt: `linux acceptance root-read device=${privilegedDeviceId}`,
-    tools: ["local_agent_read_file"],
-    expectedStatus: "completed",
-    expectedFailedToolCalls: 0,
-  }));
-  scenarios.push(await runTerminalScenario({
-    name: "desktop root-only fixture isolation",
-    prompt: `linux acceptance root-read device=${desktopDeviceId}`,
-    tools: ["local_agent_read_file"],
-    expectedStatus: "completed",
-    expectedFailedToolCalls: 1,
-  }));
-  scenarios.push(await runApprovalScenario({
-    name: "bounded shell timeout",
-    prompt: `linux acceptance timeout device=${desktopDeviceId}`,
-    tools: ["local_agent_execute_shell_command"],
-    decision: "approve",
-    expectedFailedToolCalls: 1,
-  }));
-  scenarios.push(await runApprovalScenario({
-    name: "bounded shell output",
-    prompt: `linux acceptance output device=${desktopDeviceId}`,
-    tools: ["local_agent_execute_shell_command"],
-    decision: "approve",
-    expectedFailedToolCalls: 0,
-    assertToolResults: invocations => {
-      const shellResult = readShellResult(invocations);
-      assert.equal(shellResult.stdoutTruncated, true);
-      assert.ok(
-        Buffer.byteLength(shellResult.stdout, "utf8") <= 1_048_576,
-        "Bounded shell output exceeded 1 MiB.",
-      );
-    },
-  }));
-  scenarios.push(await runApprovalScenario({
-    name: "sanitized shell environment",
-    prompt: `linux acceptance environment device=${desktopDeviceId}`,
-    tools: ["local_agent_execute_shell_command"],
-    decision: "approve",
-    expectedFailedToolCalls: 0,
-    assertToolResults: invocations => {
-      const shellResult = readShellResult(invocations);
-      assert.equal(shellResult.stdout, "visible-value|missing");
-      assert.equal(JSON.stringify(shellResult).includes("GAIA_ACCEPTANCE_SECRET"), false);
-    },
-  }));
+  const scenarios: ScenarioResult[] = [
+    await runTerminalScenario({
+      name: "explicit safe targeting",
+      prompt: `linux acceptance cwd device=${desktopDeviceId}`,
+      tools: ["local_agent_get_current_working_directory"],
+      expectedStatus: "completed",
+      expectedFailedToolCalls: 0,
+    }),
+    await runTerminalScenario({
+      name: "ambiguous target rejection",
+      prompt: "linux acceptance cwd",
+      tools: ["local_agent_get_current_working_directory"],
+      expectedStatus: "completed",
+      expectedFailedToolCalls: 1,
+    }),
+    await runApprovalScenario({
+      name: "rejected file mutation",
+      prompt: `linux acceptance write device=${desktopDeviceId}`,
+      tools: ["local_agent_write_file"],
+      decision: "reject",
+    }),
+    await runApprovalScenario({
+      name: "approved shell mutation",
+      prompt: `linux acceptance shell device=${desktopDeviceId}`,
+      tools: ["local_agent_execute_shell_command"],
+      decision: "approve",
+      expectedFailedToolCalls: 0,
+    }),
+    await runApprovalScenario({
+      name: "mixed safe and gated batch",
+      prompt: `linux acceptance parallel device=${desktopDeviceId}`,
+      tools: [
+        "local_agent_get_current_working_directory",
+        "local_agent_execute_shell_command",
+      ],
+      decision: "approve",
+      expectedCompletedBeforeApproval: 1,
+      expectedFailedToolCalls: 0,
+    }),
+    await runTerminalScenario({
+      name: "privileged root-only fixture",
+      prompt: `linux acceptance root-read device=${privilegedDeviceId}`,
+      tools: ["local_agent_read_file"],
+      expectedStatus: "completed",
+      expectedFailedToolCalls: 0,
+    }),
+    await runTerminalScenario({
+      name: "desktop root-only fixture isolation",
+      prompt: `linux acceptance root-read device=${desktopDeviceId}`,
+      tools: ["local_agent_read_file"],
+      expectedStatus: "completed",
+      expectedFailedToolCalls: 1,
+    }),
+    await runApprovalScenario({
+      name: "bounded shell timeout",
+      prompt: `linux acceptance timeout device=${desktopDeviceId}`,
+      tools: ["local_agent_execute_shell_command"],
+      decision: "approve",
+      expectedFailedToolCalls: 1,
+    }),
+    await runApprovalScenario({
+      name: "bounded shell output",
+      prompt: `linux acceptance output device=${desktopDeviceId}`,
+      tools: ["local_agent_execute_shell_command"],
+      decision: "approve",
+      expectedFailedToolCalls: 0,
+      assertToolResults: invocations => {
+        const shellResult = readShellResult(invocations);
+        assert.equal(shellResult.stdoutTruncated, true);
+        assert.ok(
+          Buffer.byteLength(shellResult.stdout, "utf8") <= 1_048_576,
+          "Bounded shell output exceeded 1 MiB.",
+        );
+      },
+    }),
+    await runApprovalScenario({
+      name: "sanitized shell environment",
+      prompt: `linux acceptance environment device=${desktopDeviceId}`,
+      tools: ["local_agent_execute_shell_command"],
+      decision: "approve",
+      expectedFailedToolCalls: 0,
+      assertToolResults: invocations => {
+        const shellResult = readShellResult(invocations);
+        assert.equal(shellResult.stdout, "visible-value|missing");
+        assert.equal(JSON.stringify(shellResult).includes("GAIA_ACCEPTANCE_SECRET"), false);
+      },
+    }),
+  ];
 
   console.log(JSON.stringify({
     apiBase,
