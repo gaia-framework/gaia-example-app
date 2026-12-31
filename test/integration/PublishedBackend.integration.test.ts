@@ -357,6 +357,11 @@ test('a replacement backend resumes an app-owned approval tool after sign-in', {
     }
     await verifyCustomContracts(base, headers);
 
+    const code = await fetch(`${base}/api/v1/code/capabilities`, {
+      headers, signal: AbortSignal.timeout(15_000),
+    });
+    assert.equal(code.status, 404, 'Installing the backend package alone must leave Code sessions disabled');
+
     const experience = await request(base, '/runs/experience/config', headers);
     assert.equal(experience.inspectionEnabled, true);
     assert.equal(experience.conversationInspectionEnabled, true);
